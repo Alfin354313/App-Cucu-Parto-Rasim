@@ -5,38 +5,37 @@ Aplikasi administrasi keluarga untuk mengelola anggota, silsilah interaktif, iur
 ## Tech stack
 - Next.js App Router + TypeScript
 - Tailwind CSS
-- Supabase PostgreSQL, Auth, and Row Level Security
-- Google Drive API (server-side OAuth integration; configuration required)
+- Supabase PostgreSQL, Auth, Storage, and Row Level Security
 - Vercel deployment
+- Google Drive integration: ditunda untuk tahap lanjutan
 
 ## Requirements
 - Node.js 20+
 - npm
-- A Supabase project dedicated to this application
-- Google Cloud project and OAuth credentials (optional until Drive integration is enabled)
+- Supabase project khusus aplikasi ini
 
 ## Local development
-1. Clone this repository:
+1. Clone repository:
    `git clone https://github.com/Alfin354313/App-Cucu-Parto-Rasim.git`
 2. Install dependencies: `npm install`
-3. Copy `.env.example` to `.env.local` and fill in the values.
-4. Apply SQL files in `database/migrations/` to the dedicated Supabase project.
+3. Copy `.env.example` to `.env.local` and isi URL serta anon/publishable key Supabase.
+4. Apply SQL files in `database/migrations/` to the dedicated Supabase project in numerical order.
 5. Start the app: `npm run dev`
 
 ## Environment variables
-See `.env.example`. Never commit `.env.local`, Supabase service-role keys, OAuth client secrets, or access/refresh tokens.
+Lihat `.env.example`. Jangan commit `.env.local` atau service-role key. Service-role key hanya boleh digunakan pada kode server tepercaya jika memang diperlukan.
 
-## Supabase
-Create a separate Supabase project for this family application. Apply migrations in numerical order. Enable RLS and review policies before inviting users. The service-role key must only be used in trusted server-side code and is not required by the initial browser client.
+## Supabase setup
+Buat project Supabase baru khusus Buku Keluarga Digital Cucu Parto Rasim. Jalankan seluruh migration secara berurutan melalui SQL Editor atau Supabase CLI. Buat Storage bucket privat `family-documents` menggunakan migration yang tersedia. Tinjau kebijakan RLS dan siapkan bootstrap admin sebelum mengundang anggota keluarga.
 
-## Google Drive
-Create a Google Cloud project, enable Google Drive API, configure OAuth consent and authorized redirect URI, then add server-only credentials to the deployment environment. The integration must store file IDs and metadata in Supabase, not raw OAuth secrets. Manual Drive URL references can be used until OAuth is configured.
+Foto dan dokumentasi untuk tahap awal disimpan di Supabase Storage. Integrasi Google Drive sengaja ditunda dan bukan prasyarat aplikasi.
 
-## Deployment to Vercel
-1. Import `Alfin354313/App-Cucu-Parto-Rasim` into Vercel.
-2. Set production branch to `main`.
-3. Add environment variables separately for Development, Preview, and Production.
-4. Run a successful production build before enabling production deployment.
+## Vercel deployment
+Repository ini disiapkan untuk project Vercel yang sudah Anda buat:
+1. Pastikan Vercel terhubung ke `Alfin354313/App-Cucu-Parto-Rasim`.
+2. Set production branch ke `main`.
+3. Isi environment variables untuk Development, Preview, dan Production.
+4. Pastikan build berhasil sebelum mengaktifkan deployment production.
 
 ## Project structure
 - `src/app`: pages and layouts
@@ -47,4 +46,4 @@ Create a Google Cloud project, enable Google Drive API, configure OAuth consent 
 - `docs`: architecture and operational notes
 
 ## Current status
-Initial project foundation. Supabase, Google Drive, and Vercel integrations require credentials and project-side configuration. No production deployment is claimed.
+Fondasi project sudah tersedia. Supabase project telah disiapkan oleh pemilik tetapi belum dikoneksikan ke aplikasi dan migration belum dijalankan. Vercel telah disiapkan oleh pemilik; status koneksi repository dan deployment perlu diverifikasi di dashboard Vercel. Google Drive ditunda.
