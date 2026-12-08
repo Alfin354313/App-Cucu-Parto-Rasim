@@ -34,7 +34,9 @@ export async function createMember(formData: FormData) {
 
   if (error) redirect("/anggota?error=" + encodeURIComponent("Gagal menyimpan anggota: " + error.message));
   revalidatePath("/anggota");
+  revalidatePath("/", "layout");
   revalidatePath("/");
+  revalidatePath("/", "layout");
   redirect("/anggota?success=" + encodeURIComponent("Anggota berhasil ditambahkan."));
 }
 
@@ -63,7 +65,9 @@ export async function updateMember(formData: FormData) {
 
   if (error) redirect("/anggota?error=" + encodeURIComponent("Gagal memperbarui anggota: " + error.message));
   revalidatePath("/anggota");
+  revalidatePath("/", "layout");
   revalidatePath("/");
+  revalidatePath("/", "layout");
   redirect("/anggota?success=" + encodeURIComponent("Data anggota diperbarui."));
 }
 
@@ -80,7 +84,9 @@ export async function archiveMember(formData: FormData) {
 
   if (error) redirect("/anggota?error=" + encodeURIComponent("Gagal mengarsipkan anggota: " + error.message));
   revalidatePath("/anggota");
+  revalidatePath("/", "layout");
   revalidatePath("/");
+  revalidatePath("/", "layout");
   redirect("/anggota?success=" + encodeURIComponent("Anggota berhasil diarsipkan."));
 }
 
@@ -197,6 +203,8 @@ export async function importMembers(formData: FormData) {
   const { error } = await supabase.from("family_members").insert(imported);
   if (error) redirect("/anggota?error=" + encodeURIComponent("Impor gagal. Periksa duplikasi kode anggota dan format data: " + error.message));
   revalidatePath("/anggota");
+  revalidatePath("/", "layout");
   revalidatePath("/");
+  revalidatePath("/", "layout");
   redirect("/anggota?success=" + encodeURIComponent(`${imported.length} anggota berhasil diimpor.`));
 }
