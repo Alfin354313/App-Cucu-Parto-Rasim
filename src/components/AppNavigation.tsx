@@ -7,6 +7,7 @@ const links = [
   ["Dashboard", "/"],
   ["Anggota", "/anggota"],
   ["Silsilah", "/silsilah"],
+  ["Foto", "/foto"],
   ["Bagan", "/bagan"],
   ["Pembayaran", "/pembayaran"],
   ["Buku Kas", "/kas"],
