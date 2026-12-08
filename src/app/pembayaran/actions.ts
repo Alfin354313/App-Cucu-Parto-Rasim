@@ -24,6 +24,7 @@ export async function createPaymentPeriod(formData: FormData) {
   });
   if (error) redirect("/pembayaran?error=" + encodeURIComponent("Periode gagal dibuat: " + error.message));
   revalidatePath("/pembayaran");
+  revalidatePath("/", "layout");
   redirect("/pembayaran?success=" + encodeURIComponent("Periode iuran berhasil dibuat."));
 }
 
@@ -77,7 +78,10 @@ export async function recordFamilyPayment(formData: FormData) {
     redirect("/pembayaran?error=" + encodeURIComponent("Pembayaran gagal dicatat: " + error.message));
   }
   revalidatePath("/pembayaran");
+  revalidatePath("/", "layout");
   revalidatePath("/kas");
+  revalidatePath("/", "layout");
   revalidatePath("/");
+  revalidatePath("/", "layout");
   redirect("/pembayaran?success=" + encodeURIComponent("Pembayaran berhasil dicatat dan otomatis masuk ke buku kas."));
 }
