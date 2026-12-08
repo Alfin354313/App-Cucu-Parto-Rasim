@@ -8,9 +8,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f5f7fb] px-4 py-10">
-      <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-200/60">
-        <div className="mb-8">
+    <main className="login-screen flex min-h-screen items-center justify-center bg-[#f5f7fb] px-4 py-10">
+      <section className="login-card w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-200/60">
+        <div className="mb-8">\n          <div className="mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-[#18345b] text-sm font-extrabold tracking-widest text-[#f1d8a9] shadow-lg shadow-[#18345b]/20">CPR</div>
           <p className="text-xs font-semibold uppercase tracking-[.22em] text-[#b38b4d]">Administrasi Keluarga</p>
           <h1 className="mt-3 text-2xl font-bold leading-tight text-[#18345b]">Buku Keluarga<br />Cucu Parto Rasim</h1>
           <p className="mt-3 text-sm leading-6 text-slate-500">Masuk menggunakan akun Admin atau akun bersama Anggota Keluarga.</p>
