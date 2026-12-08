@@ -55,6 +55,7 @@ export async function updateMember(formData: FormData) {
     email: value(formData, "email") || null,
     address: value(formData, "address") || null,
     notes: value(formData, "notes") || null,
+    generation_id: value(formData, "generation_id") || null,
     updated_at: new Date().toISOString()
   }).eq("id", id).is("deleted_at", null);
 
