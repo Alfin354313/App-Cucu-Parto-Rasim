@@ -24,7 +24,9 @@ export async function createCashAccount(formData: FormData) {
   });
   if (error) redirect("/kas?error=" + encodeURIComponent("Akun kas gagal dibuat: " + error.message));
   revalidatePath("/kas");
+  revalidatePath("/", "layout");
   revalidatePath("/");
+  revalidatePath("/", "layout");
   redirect("/kas?success=" + encodeURIComponent("Akun kas/bank berhasil ditambahkan."));
 }
 
@@ -55,7 +57,9 @@ export async function createCashTransaction(formData: FormData) {
   });
   if (error) redirect("/kas?error=" + encodeURIComponent("Transaksi gagal disimpan: " + error.message));
   revalidatePath("/kas");
+  revalidatePath("/", "layout");
   revalidatePath("/");
+  revalidatePath("/", "layout");
   redirect("/kas?success=" + encodeURIComponent("Transaksi kas berhasil dicatat."));
 }
 
@@ -71,8 +75,11 @@ export async function voidCashTransaction(formData: FormData) {
   });
   if (error) redirect("/kas?error=" + encodeURIComponent("Transaksi tidak dapat dibatalkan: " + error.message));
   revalidatePath("/kas");
+  revalidatePath("/", "layout");
   revalidatePath("/pembayaran");
+  revalidatePath("/", "layout");
   revalidatePath("/");
+  revalidatePath("/", "layout");
   redirect("/kas?success=" + encodeURIComponent("Transaksi dibatalkan dan saldo dihitung ulang."));
 }
 
@@ -95,7 +102,9 @@ export async function updateCashAccount(formData: FormData) {
   }).eq("id", id);
   if (error) redirect("/kas?error=" + encodeURIComponent("Akun gagal diperbarui: " + error.message));
   revalidatePath("/kas");
+  revalidatePath("/", "layout");
   revalidatePath("/");
+  revalidatePath("/", "layout");
   redirect("/kas?success=" + encodeURIComponent("Akun kas/bank berhasil diperbarui."));
 }
 
@@ -106,6 +115,8 @@ export async function deactivateCashAccount(formData: FormData) {
   const { error } = await supabase.from("cash_accounts").update({ is_active: false }).eq("id", id);
   if (error) redirect("/kas?error=" + encodeURIComponent("Akun gagal dinonaktifkan: " + error.message));
   revalidatePath("/kas");
+  revalidatePath("/", "layout");
   revalidatePath("/pembayaran");
+  revalidatePath("/", "layout");
   redirect("/kas?success=" + encodeURIComponent("Akun kas/bank dinonaktifkan."));
 }
