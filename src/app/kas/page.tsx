@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ConfirmSubmitButton from "@/components/ConfirmSubmitButton";
 import { requireSignedIn } from "@/lib/auth";
 import { createCashAccount, createCashTransaction, voidCashTransaction } from "./actions";
 
@@ -85,7 +86,7 @@ export default async function CashPage({ searchParams }: PageProps) {
                 <td className="px-4 py-3 text-slate-600">{accountNames.get(t.account_id) ?? "—"}{t.destination_account_id ? ` → ${accountNames.get(t.destination_account_id) ?? "—"}` : ""}</td>
                 <td className="px-4 py-3 text-right tabular-nums">{money.format(t.amount)}</td>
                 <td className="px-4 py-3">{t.voided_at ? <span className="rounded-full bg-rose-50 px-2 py-1 text-xs text-rose-700">Dibatalkan</span> : <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs text-emerald-700">Valid</span>}{t.voided_at && t.void_reason ? <p className="mt-1 max-w-40 text-xs text-slate-400">{t.void_reason}</p> : null}</td>
-                {isAdmin ? <td className="px-4 py-3">{!t.voided_at ? <form action={voidCashTransaction} className="flex min-w-48 flex-col gap-2"><input type="hidden" name="id" value={t.id} /><input name="reason" required minLength={5} placeholder="Alasan pembatalan" className="rounded border border-slate-300 px-2 py-1.5 text-xs" /><button className="rounded bg-rose-700 px-2 py-1.5 text-xs font-semibold text-white">Batalkan transaksi</button></form> : "—"}</td> : null}
+                {isAdmin ? <td className="px-4 py-3">{!t.voided_at ? <form action={voidCashTransaction} className="flex min-w-48 flex-col gap-2"><input type="hidden" name="id" value={t.id} /><input name="reason" required minLength={5} placeholder="Alasan pembatalan" className="rounded border border-slate-300 px-2 py-1.5 text-xs" /><ConfirmSubmitButton message="Batalkan transaksi ini? Saldo akan dihitung ulang dan pembatalan tidak dapat dibatalkan." className="rounded bg-rose-700 px-2 py-1.5 text-xs font-semibold text-white">Batalkan transaksi</ConfirmSubmitButton></form> : "—"}</td> : null}
               </tr>)}</tbody>
             </table>
           </div>
