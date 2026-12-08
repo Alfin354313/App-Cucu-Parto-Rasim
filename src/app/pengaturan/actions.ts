@@ -17,5 +17,6 @@ export async function changePassword(formData: FormData) {
   const { error } = await supabase.auth.updateUser({ password });
   if (error) redirect("/pengaturan?error=" + encodeURIComponent("Password gagal diperbarui: " + error.message));
   revalidatePath("/pengaturan");
+  revalidatePath("/", "layout");
   redirect("/pengaturan?success=" + encodeURIComponent("Password berhasil diperbarui."));
 }
