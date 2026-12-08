@@ -28,6 +28,26 @@ button, input, select, textarea { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 ::selection { background: #dceafe; color: var(--navy-deep); }
 
+
+/* Sign-in */
+.login-screen {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 15% 15%, rgba(198,164,107,.18), transparent 34%),
+    radial-gradient(ellipse at 88% 85%, rgba(46,103,164,.13), transparent 35%),
+    linear-gradient(135deg, #f7f9fc, #edf2f8) !important;
+}
+.login-screen::before, .login-screen::after {
+  position: absolute; z-index: 0; width: 280px; height: 280px; border: 1px solid rgba(23,52,91,.08);
+  border-radius: 50%; content: ""; pointer-events: none;
+}
+.login-screen::before { top: -150px; right: -75px; box-shadow: 0 0 0 28px rgba(23,52,91,.025), 0 0 0 58px rgba(23,52,91,.018); }
+.login-screen::after { bottom: -190px; left: -95px; box-shadow: 0 0 0 28px rgba(198,164,107,.035), 0 0 0 58px rgba(198,164,107,.025); }
+.login-card { position: relative; z-index: 1; border-color: rgba(221,229,239,.95); border-radius: 26px; padding: clamp(26px, 5vw, 42px); box-shadow: 0 24px 70px rgba(23,52,91,.12) !important; }
+.login-card button[type="submit"] { min-height: 48px; border-radius: 12px; background: linear-gradient(100deg, #17345b, #285782); box-shadow: 0 8px 18px rgba(23,52,91,.18); }
+.login-card button[type="submit"]:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
 /* Shared application navigation */
 .app-topnav {
   position: sticky;
