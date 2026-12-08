@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ConfirmSubmitButton from "@/components/ConfirmSubmitButton";
 import { requireSignedIn } from "@/lib/auth";
 import { createEvent, updateEvent, archiveEvent } from "./actions";
 
@@ -53,7 +54,7 @@ export default async function EventsPage({ searchParams }: PageProps) {
                   <textarea name="description" defaultValue={event.description ?? ""} rows={2} className="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:col-span-2" />
                   <button className="rounded-lg bg-[#18345b] px-3 py-2 text-sm font-semibold text-white">Simpan Perubahan</button>
                 </form>
-                <form action={archiveEvent} className="mt-2"><input type="hidden" name="id" value={event.id} /><button className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-medium text-rose-700">Arsipkan</button></form>
+                <form action={archiveEvent} className="mt-2"><input type="hidden" name="id" value={event.id} /><ConfirmSubmitButton message="Arsipkan kegiatan ini? Kegiatan tidak akan tampil di daftar keluarga." className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-medium text-rose-700">Arsipkan</ConfirmSubmitButton></form>
               </details> : null}
             </article>
           ))}
