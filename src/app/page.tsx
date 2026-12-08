@@ -59,16 +59,33 @@ export default async function Home() {
     );
   }
 
-  const [membersResult, paymentsResult, balanceResult] = await Promise.all([
+  const sixMonthsAgo = new Date();
+  sixMonthsAgo.setDate(1);
+  sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
+  const [membersResult, paymentsResult, balanceResult, transactionsResult, activityResult] = await Promise.all([
     supabase.from("family_members").select("id", { count: "exact", head: true }).eq("is_active", true).is("deleted_at", null),
     supabase.from("payments").select("amount_due, amount_paid, status").is("voided_at", null),
-    supabase.from("cash_account_balances").select("current_balance")
+    supabase.from("cash_account_balances").select("current_balance"),
+    supabase.from("cash_transactions").select("transaction_date, transaction_type, amount").gte("transaction_date", sixMonthsAgo.toISOString().slice(0, 10)).is("voided_at", null),
+    profile.role === "admin" ? supabase.from("activity_logs").select("id, action, entity_type, created_at").order("created_at", { ascending: false }).limit(6) : Promise.resolve({ data: [], error: null })
   ]);
 
   const paid = (paymentsResult.data ?? []).reduce((sum, item) => sum + Number(item.amount_paid ?? 0), 0);
   const due = (paymentsResult.data ?? []).reduce((sum, item) => sum + Math.max(0, Number(item.amount_due ?? 0) - Number(item.amount_paid ?? 0)), 0);
   const balance = (balanceResult.data ?? []).reduce((sum, item) => sum + Number(item.current_balance ?? 0), 0);
-  const hasQueryError = Boolean(membersResult.error || paymentsResult.error || balanceResult.error);
+  const monthRows = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date(sixMonthsAgo.getFullYear(), sixMonthsAgo.getMonth() + index, 1);
+    const key = date.toISOString().slice(0, 7);
+    const rows = (transactionsResult.data ?? []).filter(item => String(item.transaction_date).slice(0, 7) === key);
+    return {
+      key,
+      label: new Intl.DateTimeFormat("id-ID", { month: "short" }).format(date),
+      income: rows.filter(item => item.transaction_type === "income").reduce((sum, item) => sum + Number(item.amount), 0),
+      expense: rows.filter(item => item.transaction_type === "expense").reduce((sum, item) => sum + Number(item.amount), 0)
+    };
+  });
+  const maxMonthly = Math.max(1, ...monthRows.flatMap(row => [row.income, row.expense]));
+  const hasQueryError = Boolean(membersResult.error || paymentsResult.error || balanceResult.error || transactionsResult.error || activityResult.error);
 
   const stats = [
     ["Anggota Aktif", membersResult.count?.toLocaleString("id-ID") ?? "—", "Profil keluarga terdaftar"],
@@ -136,6 +153,36 @@ export default async function Home() {
         </div>
 
         <div className="mt-7 grid gap-5 xl:grid-cols-[1.3fr_1fr]">
+          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-semibold text-[#18345b]">Pemasukan dan Pengeluaran</h3>
+              <span className="text-xs text-slate-400">6 bulan terakhir</span>
+            </div>
+            <div className="mt-5 space-y-3">
+              {monthRows.map(row => (
+                <div key={row.key} className="grid grid-cols-[42px_1fr] items-center gap-3">
+                  <span className="text-xs text-slate-500">{row.label}</span>
+                  <div className="space-y-1">
+                    <div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${(row.income / maxMonthly) * 100}%` }} /></div>
+                    <div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-rose-400" style={{ width: `${(row.expense / maxMonthly) * 100}%` }} /></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 flex flex-wrap gap-4 text-xs text-slate-500"><span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-500" />Pemasukan</span><span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-rose-400" />Pengeluaran</span></div>
+          </article>
+          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 className="font-semibold text-[#18345b]">Aktivitas Terbaru</h3>
+            {profile.role === "admin" ? (
+              <div className="mt-4 space-y-3">
+                {(activityResult.data ?? []).map(item => <div key={item.id} className="border-b border-slate-100 pb-3 last:border-0"><p className="text-sm font-medium text-slate-700">{String(item.action).toUpperCase()} · {item.entity_type}</p><p className="mt-1 text-xs text-slate-400">{new Date(item.created_at).toLocaleString("id-ID")}</p></div>)}
+                {!activityResult.data?.length ? <p className="text-sm text-slate-400">Belum ada aktivitas.</p> : null}
+              </div>
+            ) : <p className="mt-3 text-sm leading-6 text-slate-500">Aktivitas administrasi dikelola dan dipantau oleh Admin keluarga.</p>}
+          </article>
+        </div>
+
+        <div className="mt-5 grid gap-5 xl:grid-cols-[1.3fr_1fr]">
           <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h3 className="font-semibold text-[#18345b]">Mulai kelola keluarga</h3>
             <p className="mt-2 text-sm leading-6 text-slate-500">Modul anggota, silsilah, keuangan, dan dokumentasi akan diaktifkan bertahap setelah fondasi keamanan database selesai diuji.</p>
