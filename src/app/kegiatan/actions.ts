@@ -30,6 +30,7 @@ export async function createEvent(formData: FormData) {
   const { error } = await supabase.from("family_events").insert({ ...payload, created_by: user.id });
   if (error) redirect("/kegiatan?error=" + encodeURIComponent("Kegiatan gagal disimpan: " + error.message));
   revalidatePath("/kegiatan");
+  revalidatePath("/", "layout");
   redirect("/kegiatan?success=" + encodeURIComponent("Kegiatan keluarga berhasil ditambahkan."));
 }
 
@@ -41,6 +42,7 @@ export async function updateEvent(formData: FormData) {
   const { error } = await supabase.from("family_events").update({ ...payload, updated_at: new Date().toISOString() }).eq("id", id).is("deleted_at", null);
   if (error) redirect("/kegiatan?error=" + encodeURIComponent("Kegiatan gagal diperbarui: " + error.message));
   revalidatePath("/kegiatan");
+  revalidatePath("/", "layout");
   redirect("/kegiatan?success=" + encodeURIComponent("Kegiatan berhasil diperbarui."));
 }
 
@@ -51,5 +53,6 @@ export async function archiveEvent(formData: FormData) {
   const { error } = await supabase.from("family_events").update({ deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", id).is("deleted_at", null);
   if (error) redirect("/kegiatan?error=" + encodeURIComponent("Kegiatan gagal diarsipkan: " + error.message));
   revalidatePath("/kegiatan");
+  revalidatePath("/", "layout");
   redirect("/kegiatan?success=" + encodeURIComponent("Kegiatan berhasil diarsipkan."));
 }
