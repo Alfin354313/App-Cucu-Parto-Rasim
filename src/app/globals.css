@@ -106,24 +106,24 @@ main.min-h-screen > div.mx-auto > a:first-child { display: inline-flex; align-it
 main.min-h-screen > div.mx-auto > a:first-child:hover { color: var(--navy); }
 
 /* Dashboard */
-main.min-h-screen.md\\:flex { max-width: 1600px; margin: 0 auto; background: var(--canvas); }
-main.min-h-screen.md\\:flex > aside {
+main.min-h-screen[class~="md:flex"] { max-width: 1600px; margin: 0 auto; background: var(--canvas); }
+main.min-h-screen[class~="md:flex"] > aside {
   width: 260px; flex: 0 0 260px; background: linear-gradient(180deg, #18395f 0%, #112b4a 100%);
   padding: 28px 20px; box-shadow: 8px 0 30px rgba(20, 45, 76, .06);
 }
-main.min-h-screen.md\\:flex > aside nav a,
-main.min-h-screen.md\\:flex > aside nav > div { border-radius: 10px; padding: 10px 12px; }
-main.min-h-screen.md\\:flex > aside nav a:hover { background: rgba(255,255,255,.11); }
-main.min-h-screen.md\\:flex > section { padding: clamp(22px, 3vw, 42px); }
-main.min-h-screen.md\\:flex > section > header { border-bottom: 1px solid #e8edf4; padding-bottom: 22px; }
-main.min-h-screen.md\\:flex > section > header h2 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -.04em; }
-main.min-h-screen.md\\:flex > section .grid > article { border-radius: 18px; background: #fff; box-shadow: 0 7px 25px rgba(28, 52, 84, .055); }
-main.min-h-screen.md\\:flex > section .grid > article > p:nth-child(2) { letter-spacing: -.035em; }
-main.min-h-screen.md\\:flex > section .grid > article h3 { letter-spacing: -.015em; }
-main.min-h-screen.md\\:flex > section .grid > article:first-child { border-top: 3px solid #3d78b5; }
-main.min-h-screen.md\\:flex > section .grid > article:nth-child(2) { border-top: 3px solid #36a181; }
-main.min-h-screen.md\\:flex > section .grid > article:nth-child(3) { border-top: 3px solid #d4a24d; }
-main.min-h-screen.md\\:flex > section .grid > article:nth-child(4) { border-top: 3px solid #7b83c9; }
+main.min-h-screen[class~="md:flex"] > aside nav a,
+main.min-h-screen[class~="md:flex"] > aside nav > div { border-radius: 10px; padding: 10px 12px; }
+main.min-h-screen[class~="md:flex"] > aside nav a:hover { background: rgba(255,255,255,.11); }
+main.min-h-screen[class~="md:flex"] > section { padding: clamp(22px, 3vw, 42px); }
+main.min-h-screen[class~="md:flex"] > section > header { border-bottom: 1px solid #e8edf4; padding-bottom: 22px; }
+main.min-h-screen[class~="md:flex"] > section > header h2 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -.04em; }
+main.min-h-screen[class~="md:flex"] > section .grid > article { border-radius: 18px; background: #fff; box-shadow: 0 7px 25px rgba(28, 52, 84, .055); }
+main.min-h-screen[class~="md:flex"] > section .grid > article > p:nth-child(2) { letter-spacing: -.035em; }
+main.min-h-screen[class~="md:flex"] > section .grid > article h3 { letter-spacing: -.015em; }
+main.min-h-screen[class~="md:flex"] > section .grid > article:first-child { border-top: 3px solid #3d78b5; }
+main.min-h-screen[class~="md:flex"] > section .grid > article:nth-child(2) { border-top: 3px solid #36a181; }
+main.min-h-screen[class~="md:flex"] > section .grid > article:nth-child(3) { border-top: 3px solid #d4a24d; }
+main.min-h-screen[class~="md:flex"] > section .grid > article:nth-child(4) { border-top: 3px solid #7b83c9; }
 
 @media (max-width: 900px) {
   .app-topnav-inner { display: block; padding: 10px 14px 8px; }
@@ -131,16 +131,16 @@ main.min-h-screen.md\\:flex > section .grid > article:nth-child(4) { border-top:
   .app-brand-mark { width: 34px; height: 34px; border-radius: 11px; }
   .app-nav-links { margin: 0 -2px; padding-bottom: 2px; }
   .app-nav-link { padding: 8px 10px; font-size: 11px; }
-  main.min-h-screen.md\\:flex { display: block; }
-  main.min-h-screen.md\\:flex > aside { width: 100%; min-height: auto; padding: 18px; }
-  main.min-h-screen.md\\:flex > aside nav { display: flex; flex-wrap: wrap; gap: 4px; }
-  main.min-h-screen.md\\:flex > aside nav p { width: 100%; }
-  main.min-h-screen.md\\:flex > aside form { margin-top: 14px; }
+  main.min-h-screen[class~="md:flex"] { display: block; }
+  main.min-h-screen[class~="md:flex"] > aside { width: 100%; min-height: auto; padding: 18px; }
+  main.min-h-screen[class~="md:flex"] > aside nav { display: flex; flex-wrap: wrap; gap: 4px; }
+  main.min-h-screen[class~="md:flex"] > aside nav p { width: 100%; }
+  main.min-h-screen[class~="md:flex"] > aside form { margin-top: 14px; }
 }
 @media (max-width: 560px) {
   main.min-h-screen { padding: 18px 14px !important; }
-  main.min-h-screen.md\\:flex > section { padding: 20px 14px; }
-  main.min-h-screen.md\\:flex > aside { padding: 18px 14px; }
+  main.min-h-screen[class~="md:flex"] > section { padding: 20px 14px; }
+  main.min-h-screen[class~="md:flex"] > aside { padding: 18px 14px; }
   main.min-h-screen article { padding: 16px; }
   main.min-h-screen header { gap: 12px; }
 }
