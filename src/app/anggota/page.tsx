@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ConfirmSubmitButton from "@/components/ConfirmSubmitButton";
 import { requireSignedIn } from "@/lib/auth";
 import { createMember, updateMember, archiveMember, importMembers } from "./actions";
 
@@ -104,7 +105,7 @@ export default async function MembersPage({ searchParams }: PageProps) {
                   </form>
                   <form action={archiveMember} className="mt-3">
                     <input type="hidden" name="id" value={member.id} />
-                    <button className="rounded-lg border border-rose-200 px-4 py-2 text-sm font-medium text-rose-700">Arsipkan Anggota</button>
+                    <ConfirmSubmitButton message="Arsipkan anggota ini? Data dan riwayatnya tetap tersimpan." className="rounded-lg border border-rose-200 px-4 py-2 text-sm font-medium text-rose-700">Arsipkan Anggota</ConfirmSubmitButton>
                   </form>
                 </details>
               ) : null}
