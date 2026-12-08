@@ -92,7 +92,7 @@ create or replace function public.admin_issue_member_photo_code(p_member_id uuid
 returns text
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_code text;
@@ -133,7 +133,7 @@ create or replace function public.redeem_member_photo_code(p_member_id uuid, p_c
 returns boolean
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_code_id uuid;
