@@ -180,14 +180,35 @@ returns void
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $$
+as $body$
 declare
   v_session_id uuid;
 begin
   if auth.uid() is null or public.current_app_role() <> 'family_member' then
     raise exception 'Akun Anggota Keluarga diperlukan' using errcode = '42501';
   end if;
-  if p_object_path !~ ('^member-photos/' || p_member_id::text || '/[A-Za-z0-9._-]+
+
+  if p_object_path is null
+     or split_part(p_object_path, '/', 1) <> 'member-photos'
+     or split_part(p_object_path, '/', 2) <> p_member_id::text
+     or split_part(p_object_path, '/', 3) = ''
+     or array_length(string_to_array(p_object_path, '/'), 1) <> 3
+     or split_part(p_object_path, '/', 3) !~ '^[A-Za-z0-9._-]+' then
+    raise exception 'Lokasi foto tidak valid';
+  end if;
+
+  if not exists (
+    select 1
+    from storage.objects o
+    where o.bucket_id = 'family-documents'
+      and o.name = p_object_path
+      and coalesce(o.metadata->>'mimetype', '') in ('image/jpeg', 'image/png', 'image/webp')
+      and coalesce(nullif(o.metadata->>'size', '')::bigint, 0) <= 5242880
+  ) then
+    raise exception 'File foto tidak ditemukan atau format/ukurannya tidak valid';
+  end if;
+
+  select id into v_session_id
   from public.member_photo_sessions
   where member_id = p_member_id
     and user_id = auth.uid()
@@ -218,7 +239,7 @@ begin
   values (auth.uid(), 'update_verified_member_photo', 'family_member', p_member_id::text,
           jsonb_build_object('storage_path', p_object_path));
 end;
-$$;
+$body$;
 
 revoke all on function public.confirm_my_member_photo(uuid, text) from public, anon;
 grant execute on function public.confirm_my_member_photo(uuid, text) to authenticated;
