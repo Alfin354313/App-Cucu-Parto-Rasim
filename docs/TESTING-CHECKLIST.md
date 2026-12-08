@@ -1,7 +1,7 @@
 # Checklist Pengujian Sebelum Data Keluarga Nyata
 
 ## Database dan role
-- [ ] Jalankan migrasi 0001 sampai 0007 secara berurutan pada project Supabase yang benar.
+- [ ] Jalankan migrasi 0001 sampai 0010 secara berurutan pada project Supabase yang benar.
 - [ ] Buat tepat dua Auth users dan bootstrap satu Admin + satu family_member.
 - [ ] Jalankan `database/verification/post_migration_checks.sql`; pastikan seluruh tabel aplikasi memakai RLS dan bucket privat.
 - [ ] Login sebagai Anggota dan pastikan tidak ada kemampuan tulis melalui UI maupun API/RPC.
