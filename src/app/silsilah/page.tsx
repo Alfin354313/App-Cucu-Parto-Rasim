@@ -42,6 +42,7 @@ export default async function RelationshipsPage({ searchParams }: PageProps) {
         {loadError ? <p role="alert" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Data belum dapat dimuat. Jalankan migrasi database dan periksa kebijakan RLS.</p> : null}
 
         {isAdmin ? (
+          <>
           <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="mb-4 font-semibold text-[#18345b]">Kelola Generasi</h2>
             <form action={createGeneration} className="mb-4 grid gap-2 sm:grid-cols-[120px_1fr_1fr_auto]">
@@ -89,7 +90,8 @@ export default async function RelationshipsPage({ searchParams }: PageProps) {
             </form>
             <p className="mt-3 text-xs text-slate-400">Untuk hubungan orang tua-anak, pilih orang tua sebagai Anggota pertama dan anak sebagai Anggota kedua.</p>
           </section>
-        ) : <p className="mb-5 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-800">Mode baca-saja. Pengelolaan hubungan keluarga hanya dapat dilakukan Admin.</p>}
+          </>
+        ) : <p className="mb-5 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-800">Pengelolaan hubungan keluarga hanya dapat dilakukan Admin.</p>}
 
         <section className="space-y-3">
           {(relationships ?? []).map(rel => (
