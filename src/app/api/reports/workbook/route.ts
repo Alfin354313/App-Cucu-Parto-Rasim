@@ -14,7 +14,7 @@ export async function GET() {
     { data: accounts },
     { data: balances }
   ] = await Promise.all([
-    supabase.from("family_members").select("member_code, full_name, nickname, gender, birth_place, birth_date, death_date, address, phone, email, is_active").is("deleted_at", null).order("full_name"),
+    supabase.from("family_members").select("id, member_code, full_name, nickname, gender, birth_place, birth_date, death_date, address, phone, email, is_active").is("deleted_at", null).order("full_name"),
     supabase.from("payments").select("member_id, period_id, amount_due, amount_paid, status, paid_at, payment_method").is("voided_at", null),
     supabase.from("payment_periods").select("id, period_name"),
     supabase.from("cash_transactions").select("transaction_date, transaction_type, category, description, amount, account_id, destination_account_id, member_id, voided_at, void_reason").order("transaction_date"),
