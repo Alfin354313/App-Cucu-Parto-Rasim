@@ -1,43 +1,43 @@
 # Status Implementasi
 
 ## Keputusan produk yang sudah disepakati
-- Hanya ada dua akun login: satu akun Admin dan satu akun Anggota Keluarga yang dipakai bersama.
-- Admin memiliki akses penuh untuk mengelola data keluarga, silsilah, iuran, buku kas, laporan, dan dokumentasi.
-- Akun Anggota Keluarga bersifat lihat-saja untuk data umum, transaksi, iuran, dan dokumen.
-- Pengecualian: Anggota Keluarga dapat mengunggah atau mengganti foto dirinya sendiri melalui menu Silsilah Keluarga.
-- Karena akun anggota dipakai bersama, penggantian foto harus melalui verifikasi identitas per anggota yang dikelola Admin. Anggota tidak boleh mengganti foto orang lain.
-- Foto dan dokumen tahap awal disimpan di Supabase Storage. Integrasi Google Drive ditunda.
+- Hanya dua akun login: satu Admin dan satu akun Anggota Keluarga bersama.
+- Admin mengelola seluruh data, silsilah, iuran, kas, laporan, kegiatan, dan dokumentasi.
+- Akun Anggota bersifat baca-saja untuk seluruh data keluarga, iuran, transaksi, dan dokumentasi.
+- Pengecualian: Anggota dapat mengunggah/mengganti foto dirinya melalui menu Silsilah setelah kode verifikasi individual sekali pakai yang diterbitkan Admin.
+- Karena login Anggota digunakan bersama, pemilihan nama saja bukan verifikasi identitas. Kode foto mengikat akses singkat ke satu anggota.
+- Supabase Storage privat untuk tahap awal; Google Drive ditunda.
 
-## Sudah dibuat di repository
-- Fondasi Next.js App Router + TypeScript.
-- Dashboard awal responsif (belum terhubung ke data).
-- Template environment tanpa kredensial.
-- Dokumentasi instalasi dan deployment.
-- Draft skema Supabase awal untuk anggota, relasi, pembayaran, kas, event, dokumentasi, dan audit.
+## Sudah ada di repository
+- Fondasi Next.js App Router + TypeScript + Tailwind.
 - Helper Supabase browser dan server.
-- Draft migrasi bucket privat Supabase Storage.
+- Dashboard placeholder (belum membaca database).
+- Spesifikasi produk terkonsolidasi: `docs/MASTER-SPECIFICATION.md`.
+- Panduan migrasi dan bootstrap akun: `docs/SUPABASE-SETUP.md`.
+- Draft migrasi awal `0001`, bucket Storage `0002`, hardening RLS/role dan verifikasi foto `0003`, integritas silsilah/audit/saldo `0004`.
 
-## Kondisi integrasi saat ini
-- Vercel: pengguna telah menghubungkan project dan memilih framework Next.js. Status deployment final tetap perlu dipastikan dari halaman Deployments.
-- Supabase: pengguna telah menghubungkan URL dan API Key ke aplikasi. Struktur database belum dimigrasikan.
-- Google Drive: sengaja ditunda. Tidak menjadi dependensi untuk tahap awal.
-- Penyimpanan foto/dokumen: direncanakan menggunakan bucket privat `family-documents`.
+## Status layanan
+- Vercel: pengguna telah menghubungkan project dan memilih framework Next.js; status deployment terbaru belum diverifikasi.
+- Supabase: URL dan API key telah dimasukkan pengguna; database belum dimigrasikan.
+- Google Drive: ditunda.
+- Tidak ada data keluarga nyata yang dimasukkan.
 
-## Belum selesai
-- Tinjau dan sempurnakan skema database serta seluruh kebijakan RLS sebelum migrasi pertama.
-- Bootstrap akun Admin pertama dan penyiapan satu akun bersama Anggota Keluarga.
-- Rancang verifikasi identitas per anggota untuk fitur foto selfie, tanpa menganggap akun bersama dapat mengidentifikasi individu yang sedang login.
-- Terapkan migrasi dan uji seluruh kebijakan akses.
-- Validasi siklus relasi orang tua-anak dan aturan hubungan pasangan.
-- Halaman CRUD anggota dan pencarian.
-- Bagan silsilah interaktif (diagram dinamis, zoom/pan, filter, ekspor).
-- Upload foto dari menu Silsilah dengan validasi ukuran/jenis file, verifikasi anggota, dan penyimpanan privat.
-- Modul pembayaran dan buku kas dengan rekonsiliasi transfer internal.
-- Galeri dokumentasi.
-- Laporan PDF/Excel.
-- Pengujian otomatis dan build production.
+## Belum selesai — jangan dianggap siap produksi
+- Menjalankan empat migrasi dan bootstrap dua profil Auth.
+- Pengujian RLS langsung sebagai Admin dan Anggota.
+- Autentikasi UI, middleware/route protection, login/logout, dan halaman sesi.
+- CRUD anggota, impor/ekspor.
+- Pengelolaan relasi dan bagan silsilah interaktif.
+- UI kode verifikasi dan unggah foto Anggota; signed URL dan galeri privat.
+- Modul periode iuran, pembayaran/cicilan, bukti, dan integrasi kas.
+- Modul buku kas, transfer, kategori, void, dan rekap.
+- Kegiatan keluarga, dokumentasi, laporan PDF/XLSX/CSV.
+- Audit UI, pengujian otomatis, build production, backup/restore, dan deployment verification.
+- Integrasi Google Drive sebagai fase opsional setelah fitur inti stabil.
 
-## Catatan keamanan
-- Migration awal mengaktifkan RLS tetapi belum menyediakan kebijakan tulis untuk klien; jangan menjalankannya apa adanya sebagai skema final.
-- Jangan mengundang pengguna keluarga sebelum kebijakan akses per role, bootstrap admin, verifikasi upload foto, dan akses dokumen ditinjau serta diuji.
-- Jangan menaruh service-role key atau OAuth secret di browser atau membagikannya melalui chat.
+## Catatan migrasi
+- Jalankan hanya pada project Supabase khusus aplikasi ini setelah memastikan tidak ada tabel/data yang perlu dipertahankan.
+- Jalankan berurutan: `0001_initial_schema.sql`, `0002_supabase_storage.sql`, `0003_security_hardening.sql`, `0004_integrity_audit_and_balances.sql`.
+- Setelah semua sukses, buat dua user di Supabase Auth dan jalankan bootstrap SQL sesuai `docs/SUPABASE-SETUP.md`.
+- Jangan lanjut jika migrasi gagal. Kirim pesan error tanpa kredensial untuk ditinjau.
+- SQL belum dijalankan oleh asisten dan tidak ada klaim database sudah siap.
