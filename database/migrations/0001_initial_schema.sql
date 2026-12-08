@@ -172,8 +172,8 @@ create index if not exists idx_payments_member on public.payments(member_id);
 create index if not exists idx_cash_transactions_date on public.cash_transactions(transaction_date desc);
 create index if not exists idx_documents_category on public.family_documents(category);
 
--- All tables are protected by RLS. Initial policy is authenticated read/write;
--- role-specific least-privilege policies should be tightened before inviting users.
+-- All tables are protected by RLS. These are temporary authenticated read policies;
+-- migration 0003 replaces them with final Admin/Anggota least-privilege policies.
 alter table public.user_profiles enable row level security;
 alter table public.family_generations enable row level security;
 alter table public.family_members enable row level security;
