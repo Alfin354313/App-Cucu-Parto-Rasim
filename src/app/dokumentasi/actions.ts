@@ -50,3 +50,16 @@ export async function uploadFamilyDocument(formData: FormData) {
   revalidatePath("/dokumentasi");
   redirect("/dokumentasi?success=" + encodeURIComponent("Dokumentasi berhasil diunggah."));
 }
+
+export async function archiveFamilyDocument(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = String(formData.get("id") ?? "").trim();
+  if (!id) redirect("/dokumentasi?error=" + encodeURIComponent("ID dokumentasi tidak ditemukan."));
+  const { error } = await supabase.from("family_documents")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", id)
+    .is("deleted_at", null);
+  if (error) redirect("/dokumentasi?error=" + encodeURIComponent("Dokumentasi gagal diarsipkan: " + error.message));
+  revalidatePath("/dokumentasi");
+  redirect("/dokumentasi?success=" + encodeURIComponent("Dokumentasi berhasil diarsipkan. File tetap tersimpan di Storage."));
+}
