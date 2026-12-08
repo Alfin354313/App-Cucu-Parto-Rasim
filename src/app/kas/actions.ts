@@ -85,6 +85,11 @@ export async function updateCashAccount(formData: FormData) {
   if (!id || !account_name || !["cash", "bank", "other"].includes(account_type) || !Number.isFinite(opening_balance)) {
     redirect("/kas?error=" + encodeURIComponent("Data akun tidak valid."));
   }
+  const { data: existing } = await supabase.from("cash_accounts").select("opening_balance").eq("id", id).maybeSingle();
+  if (existing && Number(existing.opening_balance) !== opening_balance) {
+    const { data: linked } = await supabase.from("cash_transactions").select("id").or(`account_id.eq.${id},destination_account_id.eq.${id}`).limit(1);
+    if (linked?.length) redirect("/kas?error=" + encodeURIComponent("Saldo awal tidak dapat diubah setelah akun memiliki transaksi. Catat koreksi sebagai transaksi penyesuaian."));
+  }
   const { error } = await supabase.from("cash_accounts").update({
     account_name, account_type, opening_balance
   }).eq("id", id);
