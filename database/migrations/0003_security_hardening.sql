@@ -227,6 +227,153 @@ $$;
 revoke all on function public.confirm_my_member_photo(uuid, text) from public, anon;
 grant execute on function public.confirm_my_member_photo(uuid, text) to authenticated;
 
+-- Storage RLS evaluates subqueries as the caller. Use a narrowly scoped
+-- SECURITY DEFINER predicate because member_photo_sessions intentionally has
+-- no direct SELECT policy.
+create or replace function public.can_upload_member_photo(p_member_id_text text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $
+  select
+    auth.uid() is not null
+    and p_member_id_text ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+-- Remove every draft policy from the two initial migrations before installing
+-- the final least-privilege policy set.
+do $$
+declare r record;
+begin
+  for r in
+    select schemaname, tablename, policyname
+    from pg_policies
+    where schemaname = 'public'
+      and tablename in (
+        'user_profiles','family_generations','family_members','family_relationships',
+        'payment_periods','payments','cash_accounts','cash_transactions',
+        'family_events','family_documents','family_document_members',
+        'family_drive_settings','activity_logs'
+      )
+  loop
+    execute format('drop policy if exists %I on %I.%I', r.policyname, r.schemaname, r.tablename);
+  end loop;
+end $$;
+
+-- Every authenticated family user can read family records. The shared account
+-- gets no write policies; Admin receives full table access through RLS.
+create policy profiles_read_self_or_admin on public.user_profiles
+for select to authenticated
+using (id = auth.uid() or public.is_app_admin());
+
+create policy generations_family_read on public.family_generations
+for select to authenticated using (true);
+create policy generations_admin_write on public.family_generations
+for all to authenticated using (public.is_app_admin()) with check (public.is_app_admin());
+
+create policy members_family_read on public.family_members
+for select to authenticated using (deleted_at is null or public.is_app_admin());
+create policy members_admin_write on public.family_members
+for all to authenticated using (public.is_app_admin()) with check (public.is_app_admin());
+
+create policy relationships_family_read on public.family_relationships
+for select to authenticated using (true);
+create policy relationships_admin_write on public.family_relationships
+for all to authenticated using (public.is_app_admin()) with check (public.is_app_admin());
+
+create policy periods_family_read on public.payment_periods
+for select to authenticated using (true);
+create policy periods_admin_write on public.payment_periods
+for all to authenticated using (public.is_app_admin()) with check (public.is_app_admin());
+
+create policy payments_family_read on public.payments
+for select to authenticated using (true);
+create policy payments_admin_write on public.payments
+for all to authenticated using (public.is_app_admin()) with check (public.is_app_admin());
+
+create policy accounts_family_read on public.cash_accounts
+for select to authenticated using (true);
+create policy accounts_admin_write on public.cash_accounts
+for all to authenticated using (public.is_app_admin()) with check (public.is_app_admin());
+
+create policy transactions_family_read on public.cash_transactions
+for select to authenticated using (true);
+create policy transactions_admin_write on public.cash_transactions
+for all to authenticated using (public.is_app_admin()) with check (public.is_app_admin());
+
+create policy events_family_read on public.family_events
+for select to authenticated using (true);
+create policy events_admin_write on public.family_events
+for all to authenticated using (public.is_app_admin()) with check (public.is_app_admin());
+
+create policy documents_family_read on public.family_documents
+for select to authenticated using (true);
+create policy documents_admin_write on public.family_documents
+for all to authenticated using (public.is_app_admin()) with check (public.is_app_admin());
+
+create policy document_members_family_read on public.family_document_members
+for select to authenticated using (true);
+create policy document_members_admin_write on public.family_document_members
+for all to authenticated using (public.is_app_admin()) with check (public.is_app_admin());
+
+create policy drive_settings_admin_only on public.family_drive_settings
+for all to authenticated using (public.is_app_admin()) with check (public.is_app_admin());
+
+create policy activity_logs_admin_read on public.activity_logs
+for select to authenticated using (public.is_app_admin());
+
+-- Private storage: family may read; Admin may manage all objects. Member photo
+-- upload is permitted only for the verified member UUID path.
+drop policy if exists "family users can read family documents" on storage.objects;
+drop policy if exists "admins can upload family documents" on storage.objects;
+drop policy if exists "admins can update family documents" on storage.objects;
+drop policy if exists "admins can delete family documents" on storage.objects;
+drop policy if exists family_bucket_read on storage.objects;
+drop policy if exists admin_bucket_insert on storage.objects;
+drop policy if exists admin_bucket_update on storage.objects;
+drop policy if exists admin_bucket_delete on storage.objects;
+drop policy if exists verified_member_photo_insert on storage.objects;
+
+create policy family_bucket_read on storage.objects
+for select to authenticated
+using (bucket_id = 'family-documents');
+
+create policy admin_bucket_insert on storage.objects
+for insert to authenticated
+with check (bucket_id = 'family-documents' and public.is_app_admin());
+
+create policy verified_member_photo_insert on storage.objects
+for insert to authenticated
+with check (
+  bucket_id = 'family-documents'
+  and (storage.foldername(name))[1] = 'member-photos'
+  and public.can_upload_member_photo((storage.foldername(name))[2])
+);
+
+create policy admin_bucket_update on storage.objects
+for update to authenticated
+using (bucket_id = 'family-documents' and public.is_app_admin())
+with check (bucket_id = 'family-documents' and public.is_app_admin());
+
+create policy admin_bucket_delete on storage.objects
+for delete to authenticated
+using (bucket_id = 'family-documents' and public.is_app_admin());
+
+commit;
+
+    and exists (
+      select 1
+      from public.member_photo_sessions s
+      where s.user_id = auth.uid()
+        and s.member_id = p_member_id_text::uuid
+        and s.consumed_at is null
+        and s.expires_at > now()
+    )
+$;
+
+revoke all on function public.can_upload_member_photo(text) from public, anon;
+grant execute on function public.can_upload_member_photo(text) to authenticated;
+
 -- Remove every draft policy from the two initial migrations before installing
 -- the final least-privilege policy set.
 do $$
