@@ -158,8 +158,11 @@ export async function importMembers(formData: FormData) {
     redirect("/anggota?error=" + encodeURIComponent("Kolom wajib tidak ditemukan. Gunakan header Nama Lengkap atau full_name."));
   }
 
+  const { data: generations } = await supabase.from("family_generations").select("id, label, generation_number").eq("is_active", true);
   const imported = matrix.slice(1).map(row => {
     const full_name = String(find(row, ["nama lengkap", "full name", "nama", "name"]) ?? "").trim();
+    const generationRaw = String(find(row, ["generasi", "generation", "nama generasi"]) ?? "").trim();
+    const matchedGeneration = (generations ?? []).find(g => String(g.generation_number) === generationRaw || g.label.toLowerCase() === generationRaw.toLowerCase());
     const genderRaw = normalize(find(row, ["jenis kelamin", "gender"]));
     const gender = ["l", "laki laki", "male", "pria"].includes(genderRaw) ? "male"
       : ["p", "perempuan", "female", "wanita"].includes(genderRaw) ? "female"
@@ -176,6 +179,7 @@ export async function importMembers(formData: FormData) {
       phone: String(find(row, ["telepon", "phone", "nomor telepon"]) ?? "").trim() || null,
       email: String(find(row, ["email", "surel"]) ?? "").trim() || null,
       notes: String(find(row, ["catatan", "notes"]) ?? "").trim() || null,
+      generation_id: matchedGeneration?.id ?? null,
       is_active: true
     };
   }).filter(row => row.full_name);
