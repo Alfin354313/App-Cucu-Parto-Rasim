@@ -91,8 +91,8 @@ export default async function Home() {
           <div className="rounded-lg bg-white/15 px-3 py-2.5 text-sm font-semibold text-white">Dashboard</div>
           <p className="px-3 pb-1 pt-5 text-[10px] font-semibold uppercase tracking-[.18em] text-blue-300">Modul keluarga</p>
           {modules.map(([name, description]) => (
-            name === "Data Anggota" || name === "Silsilah Keluarga" ? (
-              <Link key={name} href={name === "Data Anggota" ? "/anggota" : "/silsilah"} title={description} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-blue-50 transition hover:bg-white/10">
+            ["Data Anggota", "Silsilah Keluarga", "Bagan Silsilah"].includes(name) ? (
+              <Link key={name} href={name === "Data Anggota" ? "/anggota" : name === "Silsilah Keluarga" ? "/silsilah" : "/bagan"} title={description} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-blue-50 transition hover:bg-white/10">
                 <span>{name}</span><span className="text-[10px] text-[#e3c58f]">Buka</span>
               </Link>
             ) : (
