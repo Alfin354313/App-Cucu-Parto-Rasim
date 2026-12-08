@@ -94,8 +94,8 @@ export default async function Home() {
           <p className="px-3 pb-1 pt-5 text-[10px] font-semibold uppercase tracking-[.18em] text-blue-300">Modul keluarga</p>
           {modules.map(([name, description]) => (
             name === "Audit" && profile.role !== "admin" ? null :
-            ["Data Anggota", "Silsilah Keluarga", "Bagan Silsilah", "Pembayaran", "Buku Kas", "Kegiatan Keluarga", "Dokumentasi", "Laporan", "Audit", "Pengaturan"].includes(name) ? (
-              <Link key={name} href={name === "Data Anggota" ? "/anggota" : name === "Silsilah Keluarga" ? "/silsilah" : name === "Bagan Silsilah" ? "/bagan" : name === "Pembayaran" ? "/pembayaran" : name === "Buku Kas" ? "/kas" : name === "Kegiatan Keluarga" ? "/kegiatan" : name === "Dokumentasi" ? "/dokumentasi" : name === "Audit" ? "/audit" : name === "Pengaturan" ? "/pengaturan" : "/laporan"} title={description} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-blue-50 transition hover:bg-white/10">
+            ["Data Anggota", "Silsilah Keluarga", "Bagan Silsilah", "Pembayaran", "Buku Kas", "Rekap Kas", "Kegiatan Keluarga", "Dokumentasi", "Laporan", "Audit", "Pengaturan"].includes(name) ? (
+              <Link key={name} href={name === "Data Anggota" ? "/anggota" : name === "Silsilah Keluarga" ? "/silsilah" : name === "Bagan Silsilah" ? "/bagan" : name === "Pembayaran" ? "/pembayaran" : name === "Buku Kas" || name === "Rekap Kas" ? "/kas" : name === "Kegiatan Keluarga" ? "/kegiatan" : name === "Dokumentasi" ? "/dokumentasi" : name === "Audit" ? "/audit" : name === "Pengaturan" ? "/pengaturan" : "/laporan"} title={description} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-blue-50 transition hover:bg-white/10">
                 <span>{name}</span><span className="text-[10px] text-[#e3c58f]">Buka</span>
               </Link>
             ) : (
