@@ -37,7 +37,7 @@ Jangan jalankan dengan urutan berbeda. Migrasi 0003 mengganti kebijakan draft de
 
 Jika satu migrasi gagal, jangan lanjut ke migrasi berikutnya. Salin pesan error lengkap (tanpa kredensial) ke chat agar dapat diperbaiki.
 
-## C. Bootstrap dua role (setelah empat migrasi sukses)
+## C. Bootstrap dua role (setelah seluruh 11 migrasi sukses)
 Ganti UUID contoh di bawah dengan UUID dari query bagian A. Jangan gunakan email sebagai pengganti UUID.
 
 ```sql
@@ -77,7 +77,7 @@ where schemaname = 'public'
 order by tablename;
 ```
 
-Tambahkan juga `family_documents`, `payments`, dan `cash_transactions` pada pemeriksaan bila diperlukan. Semua tabel di atas harus menunjukkan `rowsecurity = true`.
+Semua tabel yang terdaftar harus menunjukkan `rowsecurity = true`.
 
 Periksa bucket:
 ```sql
@@ -103,7 +103,9 @@ Harus ada satu Admin dan satu Anggota Keluarga.
 4. Jika benar, sesi hanya berlaku 20 menit untuk satu anggota. File diunggah ke `member-photos/<member_uuid>/<random_filename>`.
 5. Setelah upload, aplikasi memanggil `confirm_my_member_photo(p_member_id, p_object_path)`.
 
-UI untuk alur ini belum selesai pada tahap dokumentasi ini. Jangan menganggap verifikasi foto siap dipakai sebelum UI dan tes RLS selesai. Kode tidak boleh dicatat di activity log atau dikirim melalui URL. Karena akun Anggota dipakai bersama, kode adalah rahasia sekali pakai yang harus disampaikan langsung kepada orang yang diverifikasi; sesi login bersama sendiri tidak membuktikan identitas manusia.
+UI untuk alur ini sudah dibuat, tetapi belum diuji pada project Supabase aktual. Jangan gunakan untuk data nyata sebelum semua migrasi sukses dan tes RLS/Storage selesai. Kode hanya boleh dipakai sekali dan berlaku terbatas. Kode tidak boleh dicatat di activity log atau dikirim melalui URL. Karena akun Anggota dipakai bersama, kode adalah rahasia sekali pakai yang harus disampaikan langsung kepada orang yang diverifikasi; sesi login bersama sendiri tidak membuktikan identitas manusia.
+
+Jalankan pemeriksaan tambahan dari `database/verification/post_migration_checks.sql` setelah bootstrap.
 
 ## G. Catatan keamanan penting
 - Jangan pernah menaruh `SUPABASE_SERVICE_ROLE_KEY` pada variabel `NEXT_PUBLIC_*`, browser, repository, atau chat.
