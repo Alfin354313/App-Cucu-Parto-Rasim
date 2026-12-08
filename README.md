@@ -38,6 +38,8 @@ Lihat `.env.example`. Jangan commit `.env.local` atau service-role key. Jangan p
 3. `database/migrations/0003_security_hardening.sql`
 4. `database/migrations/0004_integrity_audit_and_balances.sql`
 5. `database/migrations/0005_storage_metadata_and_relationship_indexes.sql`
+6. `database/migrations/0006_financial_posting_functions.sql`
+7. `database/migrations/0007_events_and_document_archiving.sql`
 
 Setelah migrasi, buat dua user melalui Supabase Auth dan bootstrap profil Admin/Anggota sesuai panduan. Jangan menjalankan migrasi pada project yang berisi tabel/data yang perlu dipertahankan tanpa audit dan backup.
 
