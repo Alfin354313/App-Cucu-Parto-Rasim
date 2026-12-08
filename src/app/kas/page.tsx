@@ -14,11 +14,16 @@ export default async function CashPage({ searchParams }: PageProps) {
   const [{ data: accounts, error: accountError }, { data: balances, error: balanceError }, { data: transactions, error: transactionError }, { data: members }] = await Promise.all([
     supabase.from("cash_accounts").select("id, account_name, account_type, opening_balance, is_active").order("account_name"),
     supabase.from("cash_account_balances").select("account_id, account_name, account_type, opening_balance, current_balance").order("account_name"),
-    supabase.from("cash_transactions").select("id, transaction_date, transaction_type, category, description, amount, account_id, destination_account_id, member_id, payment_id, voided_at, void_reason").order("transaction_date", { ascending: false }).limit(100),
+    supabase.from("cash_transactions").select("id, transaction_date, transaction_type, category, description, amount, account_id, destination_account_id, member_id, payment_id, proof_storage_path, voided_at, void_reason").order("transaction_date", { ascending: false }).limit(100),
     supabase.from("family_members").select("id, full_name").is("deleted_at", null).eq("is_active", true).order("full_name")
   ]);
   const accountNames = new Map((accounts ?? []).map(a => [a.id, a.account_name]));
   const memberNames = new Map((members ?? []).map(m => [m.id, m.full_name]));
+  const transactionsWithProof = await Promise.all((transactions ?? []).map(async transaction => {
+    if (!transaction.proof_storage_path) return { ...transaction, proofUrl: null };
+    const { data } = await supabase.storage.from("family-documents").createSignedUrl(transaction.proof_storage_path, 300);
+    return { ...transaction, proofUrl: data?.signedUrl ?? null };
+  }));
   const loadError = accountError || balanceError || transactionError;
 
   return (
@@ -77,14 +82,15 @@ export default async function CashPage({ searchParams }: PageProps) {
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 p-5"><h2 className="font-semibold text-[#18345b]">Transaksi Terbaru</h2><p className="mt-1 text-xs text-slate-500">Maksimal 100 transaksi terbaru.</p></div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[900px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Tanggal</th><th className="px-4 py-3">Jenis</th><th className="px-4 py-3">Uraian</th><th className="px-4 py-3">Akun</th><th className="px-4 py-3 text-right">Nominal</th><th className="px-4 py-3">Status</th>{isAdmin ? <th className="px-4 py-3">Aksi</th> : null}</tr></thead>
-              <tbody>{(transactions ?? []).map(t => <tr key={t.id} className="border-t border-slate-100 align-top">
+            <table className="w-full min-w-[980px] text-left text-sm">
+              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Tanggal</th><th className="px-4 py-3">Jenis</th><th className="px-4 py-3">Uraian</th><th className="px-4 py-3">Akun</th><th className="px-4 py-3 text-right">Nominal</th><th className="px-4 py-3">Bukti</th><th className="px-4 py-3">Status</th>{isAdmin ? <th className="px-4 py-3">Aksi</th> : null}</tr></thead>
+              <tbody>{transactionsWithProof.map(t => <tr key={t.id} className="border-t border-slate-100 align-top">
                 <td className="px-4 py-3 text-slate-500">{t.transaction_date}</td>
                 <td className="px-4 py-3 text-slate-600">{t.transaction_type === "income" ? "Masuk" : t.transaction_type === "expense" ? "Keluar" : "Transfer"}</td>
                 <td className="px-4 py-3"><p className="font-medium text-slate-700">{t.description}</p><p className="text-xs text-slate-400">{t.category}{t.member_id ? ` · ${memberNames.get(t.member_id) ?? "Anggota"}` : ""}{t.payment_id ? " · Pembayaran iuran" : ""}</p></td>
                 <td className="px-4 py-3 text-slate-600">{accountNames.get(t.account_id) ?? "—"}{t.destination_account_id ? ` → ${accountNames.get(t.destination_account_id) ?? "—"}` : ""}</td>
                 <td className="px-4 py-3 text-right tabular-nums">{money.format(t.amount)}</td>
+                <td className="px-4 py-3">{t.proofUrl ? <a href={t.proofUrl} target="_blank" rel="noreferrer" className="text-xs font-semibold text-[#18345b] underline">Lihat bukti</a> : "—"}</td>
                 <td className="px-4 py-3">{t.voided_at ? <span className="rounded-full bg-rose-50 px-2 py-1 text-xs text-rose-700">Dibatalkan</span> : <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs text-emerald-700">Valid</span>}{t.voided_at && t.void_reason ? <p className="mt-1 max-w-40 text-xs text-slate-400">{t.void_reason}</p> : null}</td>
                 {isAdmin ? <td className="px-4 py-3">{!t.voided_at ? <form action={voidCashTransaction} className="flex min-w-48 flex-col gap-2"><input type="hidden" name="id" value={t.id} /><input name="reason" required minLength={5} placeholder="Alasan pembatalan" className="rounded border border-slate-300 px-2 py-1.5 text-xs" /><ConfirmSubmitButton message="Batalkan transaksi ini? Saldo akan dihitung ulang dan pembatalan tidak dapat dibatalkan." className="rounded bg-rose-700 px-2 py-1.5 text-xs font-semibold text-white">Batalkan transaksi</ConfirmSubmitButton></form> : "—"}</td> : null}
               </tr>)}</tbody>
