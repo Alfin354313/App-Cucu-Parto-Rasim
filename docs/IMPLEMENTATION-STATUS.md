@@ -26,14 +26,14 @@
 
 ## Status database dan layanan
 - URL dan API key Supabase telah dimasukkan pengguna; migrasi belum dijalankan.
-- Sepuluh file migrasi disiapkan; belum diuji pada database Supabase aktual.
+- Sebelas file migrasi disiapkan; belum diuji pada database Supabase aktual.
 - Dua user Auth dan profil role belum dibuat/bootstrap.
 - Vercel telah dikonfigurasi pengguna sebelumnya; deployment terbaru belum diverifikasi.
 - Belum ada data keluarga nyata yang dimasukkan.
 - Google Drive ditunda.
 
 ## Belum selesai / perlu verifikasi
-- Jalankan migrasi 0001–0010 dan bootstrap dua profil Auth.
+- Jalankan migrasi 0001–0011 dan bootstrap dua profil Auth.
 - Uji RLS langsung sebagai Admin dan Anggota, termasuk percobaan write melalui API/RPC.
 - Uji seluruh alur foto, Storage policies, signed URL, dan batasan file di Supabase aktual.
 - Uji siklus silsilah, relasi multi-pasangan, dan konektor visual pada data realistis.
@@ -55,6 +55,7 @@
 8. `database/migrations/0008_generation_management.sql`
 9. `database/migrations/0009_audit_coverage.sql`
 10. `database/migrations/0010_payment_proof_uploads.sql`
+11. `database/migrations/0011_cash_account_opening_balance_guard.sql`
 
 Jalankan hanya pada project Supabase khusus aplikasi ini setelah memastikan tidak ada tabel/data yang perlu dipertahankan. Bootstrap Auth dan verifikasi dijelaskan di `docs/SUPABASE-SETUP.md`. Jangan lanjut jika satu migrasi gagal.
 
