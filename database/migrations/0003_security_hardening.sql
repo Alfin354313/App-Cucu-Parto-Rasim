@@ -257,7 +257,12 @@ as $body$
   select case
     when auth.uid() is not null
       and length(coalesce(p_member_id_text, '')) = 36
-      and p_member_id_text ~* '^[0-9a-f-]{36}'
+      and substring(p_member_id_text, 9, 1) = '-'
+      and substring(p_member_id_text, 14, 1) = '-'
+      and substring(p_member_id_text, 19, 1) = '-'
+      and substring(p_member_id_text, 24, 1) = '-'
+      and length(replace(p_member_id_text, '-', '')) = 32
+      and replace(p_member_id_text, '-', '') ~* '^[0-9a-f]{32}'
     then exists (
       select 1
       from public.member_photo_sessions s
