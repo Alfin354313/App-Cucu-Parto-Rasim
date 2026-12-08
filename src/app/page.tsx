@@ -184,11 +184,12 @@ export default async function Home() {
 
         <div className="mt-5 grid gap-5 xl:grid-cols-[1.3fr_1fr]">
           <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h3 className="font-semibold text-[#18345b]">Mulai kelola keluarga</h3>
-            <p className="mt-2 text-sm leading-6 text-slate-500">Modul anggota, silsilah, keuangan, dan dokumentasi akan diaktifkan bertahap setelah fondasi keamanan database selesai diuji.</p>
-            <div className="mt-5 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
-              <p className="font-medium text-slate-600">Belum ada aktivitas untuk ditampilkan</p>
-              <p className="mt-2 text-sm text-slate-400">Aktivitas akan muncul setelah Admin memasukkan data dan transaksi.</p>
+            <h3 className="font-semibold text-[#18345b]">Modul Keluarga</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-500">Gunakan menu di samping untuk membuka data anggota, silsilah, pembayaran, buku kas, kegiatan, dokumentasi, dan laporan sesuai hak akses akun.</p>
+            <div className="mt-5 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5">
+              <p className="font-medium text-slate-700">Persiapan database</p>
+              <p className="mt-2 text-sm leading-6 text-slate-500">Sebelum memasukkan data keluarga nyata, jalankan migrasi Supabase sesuai panduan dan uji akses Admin serta Anggota.</p>
+              <Link href="https://github.com/Alfin354313/App-Cucu-Parto-Rasim/blob/main/docs/SUPABASE-SETUP.md" className="mt-3 inline-block text-sm font-semibold text-[#18345b] hover:underline">Buka panduan Supabase →</Link>
             </div>
           </article>
           <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
