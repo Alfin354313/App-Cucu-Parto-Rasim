@@ -64,7 +64,7 @@ export default async function Home() {
   sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
   const [membersResult, paymentsResult, balanceResult, transactionsResult, activityResult] = await Promise.all([
     supabase.from("family_members").select("id", { count: "exact", head: true }).eq("is_active", true).is("deleted_at", null),
-    supabase.from("payments").select("amount_due, amount_paid, status").is("voided_at", null),
+    supabase.from("payments").select("amount_due, amount_paid, status"),
     supabase.from("cash_account_balances").select("current_balance"),
     supabase.from("cash_transactions").select("transaction_date, transaction_type, amount").gte("transaction_date", sixMonthsAgo.toISOString().slice(0, 10)).is("voided_at", null),
     profile.role === "admin" ? supabase.from("activity_logs").select("id, action, entity_type, created_at").order("created_at", { ascending: false }).limit(6) : Promise.resolve({ data: [], error: null })
