@@ -133,7 +133,11 @@ export async function importMembers(formData: FormData) {
       const sheet = workbook.worksheets[0];
       if (!sheet) throw new Error("Sheet pertama tidak ditemukan.");
       matrix = [];
-      sheet.eachRow({ includeEmpty: false }, row => matrix.push(row.values.slice(1) as unknown[]));
+      sheet.eachRow({ includeEmpty: false }, row => {
+        const values = row.values;
+        const cells = Array.isArray(values) ? values.slice(1) : Object.values(values);
+        matrix.push(cells as unknown[]);
+      });
     } else if (file.name.toLowerCase().endsWith(".csv") || file.type === "text/csv") {
       matrix = parseCsvRows(await file.text());
     } else {
