@@ -27,10 +27,13 @@ export default async function RelationshipsPage({ searchParams }: PageProps) {
     <main className="min-h-screen bg-[#f5f7fb] p-4 md:p-8">
       <div className="mx-auto max-w-5xl">
         <Link href="/" className="text-sm font-medium text-[#18345b] hover:underline">← Dashboard</Link>
-        <header className="mb-6 mt-4">
-          <p className="text-sm text-slate-500">Hubungan antaranggota</p>
-          <h1 className="mt-1 text-2xl font-bold text-[#18345b]">Silsilah Keluarga</h1>
-          <p className="mt-2 text-sm text-slate-500">Relasi orang tua dicatat dengan arah Orang Tua → Anak. Sistem menolak hubungan orang tua-anak yang membentuk siklus.</p>
+        <header className="mb-6 mt-4 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-sm text-slate-500">Hubungan antaranggota</p>
+            <h1 className="mt-1 text-2xl font-bold text-[#18345b]">Silsilah Keluarga</h1>
+            <p className="mt-2 text-sm text-slate-500">Relasi orang tua dicatat dengan arah Orang Tua → Anak. Sistem menolak hubungan orang tua-anak yang membentuk siklus.</p>
+          </div>
+          <Link href="/foto" className="rounded-lg border border-[#18345b]/20 bg-white px-4 py-2.5 text-sm font-semibold text-[#18345b] hover:bg-slate-50">Foto Anggota</Link>
         </header>
 
         {params.error ? <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{params.error}</p> : null}
