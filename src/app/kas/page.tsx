@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ConfirmSubmitButton from "@/components/ConfirmSubmitButton";
 import { requireSignedIn } from "@/lib/auth";
-import { createCashAccount, createCashTransaction, voidCashTransaction } from "./actions";
+import { createCashAccount, createCashTransaction, voidCashTransaction, updateCashAccount, deactivateCashAccount } from "./actions";
 
 type PageProps = { searchParams: Promise<{ error?: string; success?: string }> };
 const money = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
@@ -46,6 +46,20 @@ export default async function CashPage({ searchParams }: PageProps) {
             <h2 className="mt-1 font-semibold text-[#18345b]">{account.account_name}</h2>
             <p className="mt-3 text-xl font-bold text-[#18345b]">{money.format(account.current_balance)}</p>
             <p className="mt-1 text-xs text-slate-400">Saldo awal {money.format(account.opening_balance)}</p>
+            {isAdmin ? (() => {
+              const source = (accounts ?? []).find(item => item.id === account.account_id);
+              return source ? <details className="mt-3 border-t border-slate-100 pt-3">
+                <summary className="cursor-pointer text-xs font-medium text-[#18345b]">Kelola akun</summary>
+                <form action={updateCashAccount} className="mt-2 grid gap-2">
+                  <input type="hidden" name="id" value={source.id} />
+                  <input name="account_name" required defaultValue={source.account_name} className="rounded border border-slate-300 px-2 py-1.5 text-xs" />
+                  <select name="account_type" defaultValue={source.account_type} className="rounded border border-slate-300 bg-white px-2 py-1.5 text-xs"><option value="cash">Kas Tunai</option><option value="bank">Bank</option><option value="other">Lainnya</option></select>
+                  <input name="opening_balance" type="number" step="1000" required defaultValue={source.opening_balance} className="rounded border border-slate-300 px-2 py-1.5 text-xs" />
+                  <button className="rounded bg-[#18345b] px-3 py-2 text-xs font-semibold text-white">Simpan Akun</button>
+                </form>
+                {source.is_active ? <form action={deactivateCashAccount} className="mt-2"><input type="hidden" name="id" value={source.id} /><ConfirmSubmitButton message="Nonaktifkan akun ini? Transaksi lama tetap tersimpan." className="rounded border border-rose-200 px-3 py-2 text-xs font-medium text-rose-700">Nonaktifkan Akun</ConfirmSubmitButton></form> : <p className="mt-2 text-xs text-slate-400">Akun nonaktif</p>}
+              </details> : null;
+            })() : null}
           </article>)}
           {!balances?.length ? <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-500">Belum ada akun kas/bank.</div> : null}
         </section>
