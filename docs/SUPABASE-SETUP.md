@@ -26,8 +26,10 @@ Buka SQL Editor dan jalankan isi file satu per satu sesuai urutan, tunggu sukses
 3. `database/migrations/0003_security_hardening.sql`
 4. `database/migrations/0004_integrity_audit_and_balances.sql`
 5. `database/migrations/0005_storage_metadata_and_relationship_indexes.sql`
+6. `database/migrations/0006_financial_posting_functions.sql`
+7. `database/migrations/0007_events_and_document_archiving.sql`
 
-Jangan jalankan dengan urutan berbeda. Migrasi 0003 mengganti kebijakan draft dengan RLS berbasis role dan membuat mekanisme kode verifikasi foto. Migrasi 0004 menambahkan validasi siklus silsilah, audit, larangan hard-delete transaksi, dan view saldo akun. Migrasi 0005 menambahkan metadata file privat dan memastikan relasi saudara tersimpan satu kali.
+Jangan jalankan dengan urutan berbeda. Migrasi 0003 mengganti kebijakan draft dengan RLS berbasis role dan membuat mekanisme kode verifikasi foto. Migrasi 0004 menambahkan validasi siklus silsilah, audit, larangan hard-delete transaksi, dan view saldo akun. Migrasi 0005 menambahkan metadata file privat dan memastikan relasi saudara tersimpan satu kali. Migrasi 0006 menambahkan RPC transaksi pembayaran dan kas atomik. Migrasi 0007 menambahkan arsip kegiatan/dokumentasi.
 
 Jika satu migrasi gagal, jangan lanjut ke migrasi berikutnya. Salin pesan error lengkap (tanpa kredensial) ke chat agar dapat diperbaiki.
 
