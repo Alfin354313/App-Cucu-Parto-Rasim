@@ -232,10 +232,26 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
-as $
-  select
-    auth.uid() is not null
-    and p_member_id_text ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+as $body$
+  select case
+    when auth.uid() is not null
+      and length(coalesce(p_member_id_text, '')) = 36
+      and p_member_id_text ~* '^[0-9a-f-]{36}'
+    then exists (
+      select 1
+      from public.member_photo_sessions s
+      where s.user_id = auth.uid()
+        and s.member_id = p_member_id_text::uuid
+        and s.consumed_at is null
+        and s.expires_at > now()
+    )
+    else false
+  end
+$body$;
+
+revoke all on function public.can_upload_member_photo(text) from public, anon;
+grant execute on function public.can_upload_member_photo(text) to authenticated;
+
 -- Remove every draft policy from the two initial migrations before installing
 -- the final least-privilege policy set.
 do $$
@@ -479,13 +495,9 @@ for insert to authenticated
 with check (
   bucket_id = 'family-documents'
   and (storage.foldername(name))[1] = 'member-photos'
-  and exists (
-    select 1 from public.member_photo_sessions s
-    where s.user_id = auth.uid()
-      and s.member_id::text = (storage.foldername(name))[2]
-      and s.consumed_at is null
-      and s.expires_at > now()
-  )
+  and public.can_upload_member_photo((storage.foldername(name))[2])
+  and coalesce(metadata->>'mimetype', '') in ('image/jpeg', 'image/png', 'image/webp')
+  and coalesce((metadata->>'size')::bigint, 0) <= 5242880
 );
 
 create policy admin_bucket_update on storage.objects
