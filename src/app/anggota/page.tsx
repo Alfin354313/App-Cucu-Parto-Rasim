@@ -8,10 +8,12 @@ export default async function MembersPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const { supabase, profile } = await requireSignedIn();
   const isAdmin = profile.role === "admin";
+  const { data: generations } = await supabase.from("family_generations").select("id, label, generation_number").eq("is_active", true).order("generation_number");
+  const generationLabels = new Map((generations ?? []).map(g => [g.id, g.label]));
 
   let query = supabase
     .from("family_members")
-    .select("id, member_code, full_name, nickname, gender, birth_place, birth_date, phone, email, address, notes, is_active, created_at")
+    .select("id, member_code, full_name, nickname, gender, birth_place, birth_date, phone, email, address, notes, generation_id, is_active, created_at")
     .is("deleted_at", null)
     .order("full_name", { ascending: true });
 
@@ -48,6 +50,7 @@ export default async function MembersPage({ searchParams }: PageProps) {
               <input name="phone" placeholder="Nomor telepon" className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm" />
               <input name="email" type="email" placeholder="Email (opsional)" className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm" />
               <input name="address" placeholder="Alamat" className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm lg:col-span-2" />
+              <select name="generation_id" defaultValue="" className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"><option value="">Generasi belum ditentukan</option>{(generations ?? []).map(g => <option key={g.id} value={g.id}>{g.label}</option>)}</select>
               <textarea name="notes" placeholder="Catatan" rows={2} className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm sm:col-span-2 lg:col-span-3" />
               <button className="rounded-lg bg-[#18345b] px-4 py-2.5 text-sm font-semibold text-white sm:col-span-2 lg:col-span-3">Simpan Anggota</button>
             </form>
@@ -69,6 +72,7 @@ export default async function MembersPage({ searchParams }: PageProps) {
                 <div>
                   <h2 className="font-semibold text-[#18345b]">{member.full_name}</h2>
                   <p className="mt-1 text-xs text-slate-500">{member.nickname ? `Panggilan: ${member.nickname} · ` : ""}{member.gender === "male" ? "Laki-laki" : member.gender === "female" ? "Perempuan" : "Belum diketahui"}</p>
+                  <p className="mt-1 text-xs text-slate-400">{member.generation_id ? generationLabels.get(member.generation_id) ?? "Generasi belum diketahui" : "Generasi belum ditentukan"}</p>
                   <div className="mt-3 grid gap-x-6 gap-y-1 text-sm text-slate-600 sm:grid-cols-2">
                     {member.birth_date ? <p>Tanggal lahir: {member.birth_date}</p> : null}
                     {member.birth_place ? <p>Tempat lahir: {member.birth_place}</p> : null}
@@ -92,6 +96,7 @@ export default async function MembersPage({ searchParams }: PageProps) {
                     <input name="phone" defaultValue={member.phone ?? ""} placeholder="Telepon" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                     <input name="email" type="email" defaultValue={member.email ?? ""} placeholder="Email" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                     <input name="address" defaultValue={member.address ?? ""} placeholder="Alamat" className="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:col-span-2" />
+                    <select name="generation_id" defaultValue={member.generation_id ?? ""} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm sm:col-span-2"><option value="">Generasi belum ditentukan</option>{(generations ?? []).map(g => <option key={g.id} value={g.id}>{g.label}</option>)}</select>
                     <textarea name="notes" defaultValue={member.notes ?? ""} placeholder="Catatan" rows={2} className="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:col-span-2" />
                     <button className="rounded-lg bg-[#18345b] px-4 py-2 text-sm font-semibold text-white">Simpan Perubahan</button>
                   </form>
