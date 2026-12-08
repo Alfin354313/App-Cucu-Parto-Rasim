@@ -29,11 +29,13 @@
 ## Pembayaran dan kas
 - [ ] Periode iuran dan akun kas dapat dibuat Admin.
 - [ ] Pembayaran parsial tercatat sebagai pemasukan dan memperbarui status.
+- [ ] Bukti pembayaran JPG/PNG/WebP/PDF maksimal 10 MB tersimpan privat dan dapat dibuka dengan signed URL.
 - [ ] Pembayaran lunas memperbarui status dan tanggal bayar.
 - [ ] Pembatalan transaksi membutuhkan alasan dan menghitung ulang jumlah dibayar.
 - [ ] Transfer mengurangi saldo akun sumber dan menambah saldo akun tujuan.
 - [ ] Transfer tidak mengubah total pemasukan/pengeluaran keluarga.
 - [ ] Transaksi void tidak masuk perhitungan saldo.
+- [ ] Saldo awal akun ditolak untuk diubah setelah ada transaksi; koreksi dilakukan melalui transaksi penyesuaian.
 - [ ] Transaksi keuangan tidak dapat dihapus permanen.
 
 ## Kegiatan, dokumentasi, dan laporan
