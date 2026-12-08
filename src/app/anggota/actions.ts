@@ -52,6 +52,7 @@ export async function updateMember(formData: FormData) {
     gender: value(formData, "gender") || "unknown",
     birth_place: value(formData, "birth_place") || null,
     birth_date: value(formData, "birth_date") || null,
+    death_date: value(formData, "death_date") || null,
     phone: value(formData, "phone") || null,
     email: value(formData, "email") || null,
     address: value(formData, "address") || null,
