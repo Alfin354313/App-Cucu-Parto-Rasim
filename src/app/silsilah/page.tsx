@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireSignedIn } from "@/lib/auth";
-import { createRelationship, deleteRelationship } from "./actions";
+import { createRelationship, deleteRelationship, createGeneration, updateGeneration } from "./actions";
 
 type PageProps = { searchParams: Promise<{ error?: string; success?: string }> };
 
@@ -15,13 +15,13 @@ export default async function RelationshipsPage({ searchParams }: PageProps) {
   const { supabase, profile } = await requireSignedIn();
   const isAdmin = profile.role === "admin";
 
-  const [{ data: members, error: membersError }, { data: relationships, error: relationError }] = await Promise.all([
+  const [{ data: members, error: membersError }, { data: relationships, error: relationError }, { data: generations, error: generationError }] = await Promise.all([
     supabase.from("family_members").select("id, full_name").is("deleted_at", null).eq("is_active", true).order("full_name"),
     supabase.from("family_relationships").select("id, from_member_id, to_member_id, relationship_type, valid_from, valid_until, notes").order("created_at", { ascending: false })
   ]);
 
   const memberNames = new Map((members ?? []).map(member => [member.id, member.full_name]));
-  const loadError = membersError || relationError;
+  const loadError = membersError || relationError || generationError;
 
   return (
     <main className="min-h-screen bg-[#f5f7fb] p-4 md:p-8">
@@ -41,6 +41,24 @@ export default async function RelationshipsPage({ searchParams }: PageProps) {
         {loadError ? <p role="alert" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Data belum dapat dimuat. Jalankan migrasi database dan periksa kebijakan RLS.</p> : null}
 
         {isAdmin ? (
+          <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="mb-4 font-semibold text-[#18345b]">Kelola Generasi</h2>
+            <form action={createGeneration} className="mb-4 grid gap-2 sm:grid-cols-[120px_1fr_1fr_auto]">
+              <input name="generation_number" type="number" min="1" max="100" required placeholder="Nomor" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <input name="label" required placeholder="Nama generasi, mis. Generasi 1" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <input name="description" placeholder="Keterangan (opsional)" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <button className="rounded-lg bg-[#18345b] px-3 py-2 text-sm font-semibold text-white">Tambah</button>
+            </form>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {(generations ?? []).map(g => <form key={g.id} action={updateGeneration} className="flex flex-wrap gap-2 rounded-lg bg-slate-50 p-2">
+                <input type="hidden" name="id" value={g.id} />
+                <input name="generation_number" type="number" min="1" max="100" required defaultValue={g.generation_number} className="w-20 rounded border border-slate-300 px-2 py-1.5 text-sm" />
+                <input name="label" required defaultValue={g.label} className="min-w-0 flex-1 rounded border border-slate-300 px-2 py-1.5 text-sm" />
+                <input name="description" defaultValue={g.description ?? ""} placeholder="Keterangan" className="min-w-0 flex-1 rounded border border-slate-300 px-2 py-1.5 text-sm" />
+                <button className="rounded bg-white px-2 py-1.5 text-xs font-medium text-[#18345b]">Simpan</button>
+              </form>)}
+            </div>
+          </section>
           <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="mb-4 font-semibold text-[#18345b]">Tambah Hubungan Keluarga</h2>
             <form action={createRelationship} className="grid gap-3 sm:grid-cols-2">
