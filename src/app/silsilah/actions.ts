@@ -46,3 +46,38 @@ export async function deleteRelationship(formData: FormData) {
   revalidatePath("/bagan");
   redirect("/silsilah?success=" + encodeURIComponent("Relasi dihapus."));
 }
+
+export async function createGeneration(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const label = get(formData, "label");
+  const generation_number = Number(get(formData, "generation_number"));
+  const description = get(formData, "description");
+  if (!label || !Number.isInteger(generation_number) || generation_number < 1 || generation_number > 100) {
+    redirect("/silsilah?error=" + encodeURIComponent("Nomor generasi (1–100) dan nama generasi wajib diisi."));
+  }
+  const { error } = await supabase.from("family_generations").insert({ label, generation_number, description: description || null });
+  if (error) redirect("/silsilah?error=" + encodeURIComponent("Generasi gagal ditambahkan: " + error.message));
+  revalidatePath("/silsilah");
+  revalidatePath("/anggota");
+  revalidatePath("/bagan");
+  redirect("/silsilah?success=" + encodeURIComponent("Generasi berhasil ditambahkan."));
+}
+
+export async function updateGeneration(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = get(formData, "id");
+  const label = get(formData, "label");
+  const generation_number = Number(get(formData, "generation_number"));
+  const description = get(formData, "description");
+  if (!id || !label || !Number.isInteger(generation_number) || generation_number < 1 || generation_number > 100) {
+    redirect("/silsilah?error=" + encodeURIComponent("Data generasi tidak valid."));
+  }
+  const { error } = await supabase.from("family_generations").update({
+    label, generation_number, description: description || null, updated_at: new Date().toISOString()
+  }).eq("id", id);
+  if (error) redirect("/silsilah?error=" + encodeURIComponent("Generasi gagal diperbarui: " + error.message));
+  revalidatePath("/silsilah");
+  revalidatePath("/anggota");
+  revalidatePath("/bagan");
+  redirect("/silsilah?success=" + encodeURIComponent("Generasi berhasil diperbarui."));
+}
