@@ -193,7 +193,7 @@ begin
      or split_part(p_object_path, '/', 2) <> p_member_id::text
      or split_part(p_object_path, '/', 3) = ''
      or array_length(string_to_array(p_object_path, '/'), 1) <> 3
-     or split_part(p_object_path, '/', 3) !~ '^[A-Za-z0-9._-]+' then
+     or regexp_replace(split_part(p_object_path, '/', 3), '[A-Za-z0-9._-]', '', 'g') <> '' then
     raise exception 'Lokasi foto tidak valid';
   end if;
 
