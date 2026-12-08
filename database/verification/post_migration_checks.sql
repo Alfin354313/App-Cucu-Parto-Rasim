@@ -41,12 +41,16 @@ from pg_proc p
 join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public'
   and p.proname in (
+    'current_app_role',
+    'is_app_admin',
+    'can_upload_member_photo',
     'admin_issue_member_photo_code',
     'redeem_member_photo_code',
     'confirm_my_member_photo',
     'admin_record_family_payment',
     'admin_void_cash_transaction',
-    'admin_create_cash_transaction'
+    'admin_create_cash_transaction',
+    'prevent_opening_balance_change_after_activity'
   )
 order by p.proname;
 
