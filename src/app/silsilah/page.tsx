@@ -17,7 +17,8 @@ export default async function RelationshipsPage({ searchParams }: PageProps) {
 
   const [{ data: members, error: membersError }, { data: relationships, error: relationError }, { data: generations, error: generationError }] = await Promise.all([
     supabase.from("family_members").select("id, full_name").is("deleted_at", null).eq("is_active", true).order("full_name"),
-    supabase.from("family_relationships").select("id, from_member_id, to_member_id, relationship_type, valid_from, valid_until, notes").order("created_at", { ascending: false })
+    supabase.from("family_relationships").select("id, from_member_id, to_member_id, relationship_type, valid_from, valid_until, notes").order("created_at", { ascending: false }),
+    supabase.from("family_generations").select("id, generation_number, label, description").eq("is_active", true).order("generation_number")
   ]);
 
   const memberNames = new Map((members ?? []).map(member => [member.id, member.full_name]));
