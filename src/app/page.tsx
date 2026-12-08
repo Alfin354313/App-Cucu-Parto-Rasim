@@ -91,9 +91,15 @@ export default async function Home() {
           <div className="rounded-lg bg-white/15 px-3 py-2.5 text-sm font-semibold text-white">Dashboard</div>
           <p className="px-3 pb-1 pt-5 text-[10px] font-semibold uppercase tracking-[.18em] text-blue-300">Modul keluarga</p>
           {modules.map(([name, description]) => (
-            <div key={name} title={description} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-blue-100/75">
-              <span>{name}</span><span className="text-[10px] text-blue-300">Segera</span>
-            </div>
+            name === "Data Anggota" || name === "Silsilah Keluarga" ? (
+              <Link key={name} href={name === "Data Anggota" ? "/anggota" : "/silsilah"} title={description} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-blue-50 transition hover:bg-white/10">
+                <span>{name}</span><span className="text-[10px] text-[#e3c58f]">Buka</span>
+              </Link>
+            ) : (
+              <div key={name} title={description} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-blue-100/75">
+                <span>{name}</span><span className="text-[10px] text-blue-300">Segera</span>
+              </div>
+            )
           ))}
         </nav>
         <form action={signOut} className="mt-8 border-t border-white/15 pt-5">
