@@ -58,7 +58,7 @@ export default async function MembersPage({ searchParams }: PageProps) {
           </section>
           <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="mb-2 font-semibold text-[#18345b]">Impor Anggota dari Excel / CSV</h2>
-            <p className="mb-3 text-xs leading-5 text-slate-500">Gunakan header kolom: Nama Lengkap (wajib), Nama Panggilan, Jenis Kelamin, Tempat Lahir, Tanggal Lahir, Tanggal Wafat, Alamat, Telepon, Email, Catatan, Kode Anggota. Maksimal 1.000 baris dan 5 MB.</p>
+            <p className="mb-3 text-xs leading-5 text-slate-500">Gunakan header kolom: Nama Lengkap (wajib), Nama Panggilan, Jenis Kelamin, Tempat Lahir, Tanggal Lahir, Tanggal Wafat, Alamat, Telepon, Email, Catatan, Kode Anggota, Generasi (nomor atau nama). Maksimal 1.000 baris dan 5 MB.</p>
             <form action={importMembers} className="flex flex-wrap items-center gap-3">
               <input name="file" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" required className="min-w-0 flex-1 text-sm" />
               <button className="rounded-lg border border-[#18345b]/20 px-4 py-2.5 text-sm font-semibold text-[#18345b]">Impor Data</button>
