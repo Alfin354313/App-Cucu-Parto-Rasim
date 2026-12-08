@@ -36,9 +36,30 @@ export async function recordFamilyPayment(formData: FormData) {
   const paymentDate = get(formData, "payment_date") || new Date().toISOString().slice(0, 10);
   const paymentMethod = get(formData, "payment_method") || "Tunai";
   const description = get(formData, "description") || "Pembayaran iuran keluarga";
+  const rawProof = formData.get("proof");
+  const proof = rawProof instanceof File && rawProof.size > 0 ? rawProof : null;
+  const proofTypes: Record<string, string> = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "application/pdf": "pdf"
+  };
 
   if (!memberId || !periodId || !accountId || !Number.isFinite(amount) || amount <= 0) {
     redirect("/pembayaran?error=" + encodeURIComponent("Pilih anggota, periode, akun kas, dan nominal pembayaran yang valid."));
+  }
+  if (proof && (!proofTypes[proof.type] || proof.size > 10 * 1024 * 1024)) {
+    redirect("/pembayaran?error=" + encodeURIComponent("Bukti harus berupa JPG, PNG, WebP, atau PDF maksimal 10 MB."));
+  }
+
+  let proofPath: string | null = null;
+  if (proof) {
+    proofPath = `payment-proofs/${memberId}/${periodId}/${crypto.randomUUID()}.${proofTypes[proof.type]}`;
+    const { error: uploadError } = await supabase.storage.from("family-documents").upload(proofPath, proof, {
+      contentType: proof.type,
+      upsert: false
+    });
+    if (uploadError) redirect("/pembayaran?error=" + encodeURIComponent("Bukti pembayaran gagal diunggah: " + uploadError.message));
   }
 
   const { error } = await supabase.rpc("admin_record_family_payment", {
@@ -48,9 +69,13 @@ export async function recordFamilyPayment(formData: FormData) {
     p_account_id: accountId,
     p_payment_date: paymentDate,
     p_payment_method: paymentMethod,
-    p_description: description
+    p_description: description,
+    p_proof_storage_path: proofPath
   });
-  if (error) redirect("/pembayaran?error=" + encodeURIComponent("Pembayaran gagal dicatat: " + error.message));
+  if (error) {
+    if (proofPath) await supabase.storage.from("family-documents").remove([proofPath]);
+    redirect("/pembayaran?error=" + encodeURIComponent("Pembayaran gagal dicatat: " + error.message));
+  }
   revalidatePath("/pembayaran");
   revalidatePath("/kas");
   revalidatePath("/");
