@@ -6,7 +6,7 @@ export default async function FamilyTreePage() {
   const { supabase } = await requireSignedIn();
   const [{ data: members, error: membersError }, { data: generations, error: generationsError }, { data: relationships, error: relationshipsError }] = await Promise.all([
     supabase.from("family_members").select("id, full_name, nickname, generation_id").is("deleted_at", null).eq("is_active", true),
-    supabase.from("family_generations").select("id, generation_number, label").order("generation_number"),
+    supabase.from("family_generations").select("id, generation_number, label").eq("is_active", true).order("generation_number"),
     supabase.from("family_relationships").select("id, from_member_id, to_member_id, relationship_type")
   ]);
 
