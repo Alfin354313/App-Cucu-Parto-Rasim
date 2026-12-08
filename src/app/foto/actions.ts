@@ -68,7 +68,9 @@ export async function uploadVerifiedMemberPhoto(formData: FormData) {
   }
 
   revalidatePath("/foto");
+  revalidatePath("/", "layout");
   revalidatePath("/anggota");
+  revalidatePath("/", "layout");
   redirect("/foto?success=" + encodeURIComponent("Foto profil berhasil diperbarui."));
 }
 
@@ -98,6 +100,8 @@ export async function adminUploadMemberPhoto(formData: FormData) {
   }
 
   revalidatePath("/foto");
+  revalidatePath("/", "layout");
   revalidatePath("/anggota");
+  revalidatePath("/", "layout");
   redirect("/foto?success=" + encodeURIComponent("Foto anggota berhasil diperbarui oleh Admin."));
 }
