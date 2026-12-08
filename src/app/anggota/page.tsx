@@ -87,7 +87,7 @@ export default async function MembersPage({ searchParams }: PageProps) {
                     <textarea name="notes" defaultValue={member.notes ?? ""} placeholder="Catatan" rows={2} className="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:col-span-2" />
                     <button className="rounded-lg bg-[#18345b] px-4 py-2 text-sm font-semibold text-white">Simpan Perubahan</button>
                   </form>
-                  <form action={archiveMember} className="mt-3" onSubmit={undefined}>
+                  <form action={archiveMember} className="mt-3">
                     <input type="hidden" name="id" value={member.id} />
                     <button className="rounded-lg border border-rose-200 px-4 py-2 text-sm font-medium text-rose-700">Arsipkan Anggota</button>
                   </form>
