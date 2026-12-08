@@ -19,3 +19,11 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 button, input, select, textarea { font: inherit; }
+
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  body { background: #fff !important; color: #111827 !important; }
+  .no-print { display: none !important; }
+  .print-container { max-width: none !important; min-height: 0 !important; padding: 0 !important; }
+  section, article, table { break-inside: avoid; }
+}
