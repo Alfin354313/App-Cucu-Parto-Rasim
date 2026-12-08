@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ConfirmSubmitButton from "@/components/ConfirmSubmitButton";
 import { requireSignedIn } from "@/lib/auth";
 import { createRelationship, deleteRelationship, createGeneration, updateGeneration } from "./actions";
 
@@ -101,7 +102,7 @@ export default async function RelationshipsPage({ searchParams }: PageProps) {
                 <p className="mt-1 text-xs text-slate-500">{relationLabel[rel.relationship_type] ?? rel.relationship_type}{rel.valid_from ? ` · Mulai ${rel.valid_from}` : ""}{rel.valid_until ? ` · Sampai ${rel.valid_until}` : ""}</p>
                 {rel.notes ? <p className="mt-1 text-sm text-slate-500">{rel.notes}</p> : null}
               </div>
-              {isAdmin ? <form action={deleteRelationship}><input type="hidden" name="id" value={rel.id} /><button className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-medium text-rose-700">Hapus relasi</button></form> : null}
+              {isAdmin ? <form action={deleteRelationship}><input type="hidden" name="id" value={rel.id} /><ConfirmSubmitButton message="Hapus hubungan keluarga ini?" className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-medium text-rose-700">Hapus relasi</ConfirmSubmitButton></form> : null}
             </article>
           ))}
           {!loadError && (relationships ?? []).length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">Belum ada hubungan keluarga yang tercatat.</div> : null}
