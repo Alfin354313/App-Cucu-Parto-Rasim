@@ -75,3 +75,32 @@ export async function voidCashTransaction(formData: FormData) {
   revalidatePath("/");
   redirect("/kas?success=" + encodeURIComponent("Transaksi dibatalkan dan saldo dihitung ulang."));
 }
+
+export async function updateCashAccount(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = get(formData, "id");
+  const account_name = get(formData, "account_name");
+  const account_type = get(formData, "account_type");
+  const opening_balance = Number(get(formData, "opening_balance"));
+  if (!id || !account_name || !["cash", "bank", "other"].includes(account_type) || !Number.isFinite(opening_balance)) {
+    redirect("/kas?error=" + encodeURIComponent("Data akun tidak valid."));
+  }
+  const { error } = await supabase.from("cash_accounts").update({
+    account_name, account_type, opening_balance
+  }).eq("id", id);
+  if (error) redirect("/kas?error=" + encodeURIComponent("Akun gagal diperbarui: " + error.message));
+  revalidatePath("/kas");
+  revalidatePath("/");
+  redirect("/kas?success=" + encodeURIComponent("Akun kas/bank berhasil diperbarui."));
+}
+
+export async function deactivateCashAccount(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = get(formData, "id");
+  if (!id) redirect("/kas?error=" + encodeURIComponent("ID akun tidak ditemukan."));
+  const { error } = await supabase.from("cash_accounts").update({ is_active: false }).eq("id", id);
+  if (error) redirect("/kas?error=" + encodeURIComponent("Akun gagal dinonaktifkan: " + error.message));
+  revalidatePath("/kas");
+  revalidatePath("/pembayaran");
+  redirect("/kas?success=" + encodeURIComponent("Akun kas/bank dinonaktifkan."));
+}
