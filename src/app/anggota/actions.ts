@@ -27,6 +27,7 @@ export async function createMember(formData: FormData) {
     email: value(formData, "email") || null,
     address: value(formData, "address") || null,
     notes: value(formData, "notes") || null,
+    generation_id: value(formData, "generation_id") || null,
     is_active: true
   });
 
