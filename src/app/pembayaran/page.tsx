@@ -88,7 +88,7 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 p-5"><h2 className="font-semibold text-[#18345b]">Riwayat dan Status Pembayaran</h2></div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
+            <table className="w-full min-w-[850px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Anggota</th><th className="px-4 py-3">Periode</th><th className="px-4 py-3 text-right">Tagihan</th><th className="px-4 py-3 text-right">Dibayar</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Metode</th><th className="px-4 py-3">Bukti</th></tr></thead>
               <tbody>{paymentsWithProof.map(p => <tr key={p.id} className="border-t border-slate-100">
                 <td className="px-4 py-3 font-medium text-slate-700">{memberNames.get(p.member_id) ?? "Anggota"}</td>
@@ -97,6 +97,7 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
                 <td className="px-4 py-3 text-right tabular-nums">{money.format(p.amount_paid)}</td>
                 <td className="px-4 py-3"><span className={p.status === "paid" ? "rounded-full bg-emerald-50 px-2.5 py-1 text-xs text-emerald-700" : "rounded-full bg-amber-50 px-2.5 py-1 text-xs text-amber-800"}>{p.status === "paid" ? "Lunas" : p.status === "partial" ? "Sebagian" : p.status === "deferred" ? "Ditunda" : p.status === "not_required" ? "Dibebaskan" : "Belum bayar"}</span></td>
                 <td className="px-4 py-3 text-slate-500">{p.payment_method ?? "—"}</td>
+                <td className="px-4 py-3">{p.proofUrl ? <a href={p.proofUrl} target="_blank" rel="noreferrer" className="text-xs font-semibold text-[#18345b] underline">Lihat bukti</a> : "—"}</td>
               </tr>)}</tbody>
             </table>
           </div>
