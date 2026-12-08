@@ -25,8 +25,9 @@ Buka SQL Editor dan jalankan isi file satu per satu sesuai urutan, tunggu sukses
 2. `database/migrations/0002_supabase_storage.sql`
 3. `database/migrations/0003_security_hardening.sql`
 4. `database/migrations/0004_integrity_audit_and_balances.sql`
+5. `database/migrations/0005_storage_metadata_and_relationship_indexes.sql`
 
-Jangan jalankan dengan urutan berbeda. Migrasi 0003 mengganti kebijakan draft dengan RLS berbasis role dan membuat mekanisme kode verifikasi foto. Migrasi 0004 menambahkan validasi siklus silsilah, audit, larangan hard-delete transaksi, dan view saldo akun.
+Jangan jalankan dengan urutan berbeda. Migrasi 0003 mengganti kebijakan draft dengan RLS berbasis role dan membuat mekanisme kode verifikasi foto. Migrasi 0004 menambahkan validasi siklus silsilah, audit, larangan hard-delete transaksi, dan view saldo akun. Migrasi 0005 menambahkan metadata file privat dan memastikan relasi saudara tersimpan satu kali.
 
 Jika satu migrasi gagal, jangan lanjut ke migrasi berikutnya. Salin pesan error lengkap (tanpa kredensial) ke chat agar dapat diperbaiki.
 
@@ -70,7 +71,7 @@ where schemaname = 'public'
 order by tablename;
 ```
 
-Semua tabel di atas harus menunjukkan `rowsecurity = true`.
+Tambahkan juga `family_documents`, `payments`, dan `cash_transactions` pada pemeriksaan bila diperlukan. Semua tabel di atas harus menunjukkan `rowsecurity = true`.
 
 Periksa bucket:
 ```sql
