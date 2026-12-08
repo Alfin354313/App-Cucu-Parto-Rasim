@@ -4,7 +4,7 @@ export async function GET() {
   const context = await getReportClient();
   if (!context) return new Response("Unauthorized", { status: 401 });
   const [{ data, error }, { data: members }, { data: periods }] = await Promise.all([
-    context.supabase.from("payments").select("member_id, period_id, amount_due, amount_paid, status, paid_at, payment_method").is("voided_at", null),
+    context.supabase.from("payments").select("member_id, period_id, amount_due, amount_paid, status, paid_at, payment_method"),
     context.supabase.from("family_members").select("id, full_name"),
     context.supabase.from("payment_periods").select("id, period_name")
   ]);
