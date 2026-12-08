@@ -101,7 +101,7 @@ Harus ada satu Admin dan satu Anggota Keluarga.
 4. Jika benar, sesi hanya berlaku 20 menit untuk satu anggota. File diunggah ke `member-photos/<member_uuid>/<random_filename>`.
 5. Setelah upload, aplikasi memanggil `confirm_my_member_photo(p_member_id, p_object_path)`.
 
-UI untuk alur ini belum selesai pada tahap dokumentasi ini. Jangan menganggap verifikasi foto siap dipakai sebelum UI dan tes RLS selesai. Kode tidak boleh dicatat di activity log atau dikirim melalui URL.
+UI untuk alur ini belum selesai pada tahap dokumentasi ini. Jangan menganggap verifikasi foto siap dipakai sebelum UI dan tes RLS selesai. Kode tidak boleh dicatat di activity log atau dikirim melalui URL. Karena akun Anggota dipakai bersama, kode adalah rahasia sekali pakai yang harus disampaikan langsung kepada orang yang diverifikasi; sesi login bersama sendiri tidak membuktikan identitas manusia.
 
 ## G. Catatan keamanan penting
 - Jangan pernah menaruh `SUPABASE_SERVICE_ROLE_KEY` pada variabel `NEXT_PUBLIC_*`, browser, repository, atau chat.
