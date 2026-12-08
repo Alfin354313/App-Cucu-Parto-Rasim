@@ -1,6 +1,7 @@
 import Link from "next/link";
+import ConfirmSubmitButton from "@/components/ConfirmSubmitButton";
 import { requireSignedIn } from "@/lib/auth";
-import { uploadFamilyDocument } from "./actions";
+import { uploadFamilyDocument, archiveFamilyDocument } from "./actions";
 
 type PageProps = { searchParams: Promise<{ error?: string; success?: string }> };
 
@@ -10,6 +11,7 @@ export default async function DocumentsPage({ searchParams }: PageProps) {
   const isAdmin = profile.role === "admin";
   const { data: documents, error } = await supabase.from("family_documents")
     .select("id, title, description, category, file_name, mime_type, file_size_bytes, storage_path, uploaded_at")
+    .is("deleted_at", null)
     .order("uploaded_at", { ascending: false });
 
   const rows = await Promise.all((documents ?? []).map(async doc => {
@@ -54,6 +56,7 @@ export default async function DocumentsPage({ searchParams }: PageProps) {
               <p className="mt-3 break-all text-xs text-slate-400">{doc.file_name ?? "Lampiran"}</p>
               <p className="mt-1 text-xs text-slate-400">{doc.file_size_bytes ? `${(doc.file_size_bytes / 1024 / 1024).toFixed(2)} MB` : ""}{doc.uploaded_at ? ` · ${new Date(doc.uploaded_at).toLocaleDateString("id-ID")}` : ""}</p>
               {doc.signedUrl ? <a href={doc.signedUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex rounded-lg bg-[#18345b] px-3 py-2 text-xs font-semibold text-white">Buka File</a> : <p className="mt-4 text-xs text-amber-700">File belum tersedia atau tautan sementara gagal dibuat.</p>}
+              {isAdmin ? <form action={archiveFamilyDocument} className="mt-3"><input type="hidden" name="id" value={doc.id} /><ConfirmSubmitButton message="Arsipkan dokumentasi ini? File tetap tersimpan di Storage." className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-medium text-rose-700">Arsipkan Dokumentasi</ConfirmSubmitButton></form> : null}
             </article>
           ))}
           {!error && rows.length === 0 ? <p className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-sm text-slate-500">Belum ada dokumentasi keluarga.</p> : null}
