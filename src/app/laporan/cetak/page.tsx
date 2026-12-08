@@ -7,7 +7,7 @@ const money = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR
 export default async function PrintableReportPage() {
   const { supabase } = await requireSignedIn();
   const [{ data: members }, { data: payments }, { data: periods }, { data: balances }] = await Promise.all([
-    supabase.from("family_members").select("full_name, nickname, gender, birth_date, is_active").is("deleted_at", null).order("full_name"),
+    supabase.from("family_members").select("id, full_name, nickname, gender, birth_date, is_active").is("deleted_at", null).order("full_name"),
     supabase.from("payments").select("member_id, period_id, amount_due, amount_paid, status").is("voided_at", null),
     supabase.from("payment_periods").select("id, period_name"),
     supabase.from("cash_account_balances").select("account_name, current_balance")
