@@ -18,7 +18,8 @@ const modules = [
   ["Rekap Kas", "Saldo dan ringkasan keuangan"],
   ["Kegiatan Keluarga", "Agenda dan peristiwa keluarga"],
   ["Dokumentasi", "Arsip foto, video, dan dokumen"],
-  ["Laporan", "Rekap dan ekspor data"]
+  ["Laporan", "Rekap dan ekspor data"],
+  ["Audit", "Riwayat perubahan data"]
 ];
 
 export default async function Home() {
@@ -91,8 +92,9 @@ export default async function Home() {
           <div className="rounded-lg bg-white/15 px-3 py-2.5 text-sm font-semibold text-white">Dashboard</div>
           <p className="px-3 pb-1 pt-5 text-[10px] font-semibold uppercase tracking-[.18em] text-blue-300">Modul keluarga</p>
           {modules.map(([name, description]) => (
-            ["Data Anggota", "Silsilah Keluarga", "Bagan Silsilah", "Pembayaran", "Buku Kas", "Kegiatan Keluarga", "Dokumentasi", "Laporan"].includes(name) ? (
-              <Link key={name} href={name === "Data Anggota" ? "/anggota" : name === "Silsilah Keluarga" ? "/silsilah" : name === "Bagan Silsilah" ? "/bagan" : name === "Pembayaran" ? "/pembayaran" : name === "Buku Kas" ? "/kas" : name === "Kegiatan Keluarga" ? "/kegiatan" : name === "Dokumentasi" ? "/dokumentasi" : "/laporan"} title={description} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-blue-50 transition hover:bg-white/10">
+            name === "Audit" && profile.role !== "admin" ? null :
+            ["Data Anggota", "Silsilah Keluarga", "Bagan Silsilah", "Pembayaran", "Buku Kas", "Kegiatan Keluarga", "Dokumentasi", "Laporan", "Audit"].includes(name) ? (
+              <Link key={name} href={name === "Data Anggota" ? "/anggota" : name === "Silsilah Keluarga" ? "/silsilah" : name === "Bagan Silsilah" ? "/bagan" : name === "Pembayaran" ? "/pembayaran" : name === "Buku Kas" ? "/kas" : name === "Kegiatan Keluarga" ? "/kegiatan" : name === "Dokumentasi" ? "/dokumentasi" : name === "Audit" ? "/audit" : "/laporan"} title={description} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-blue-50 transition hover:bg-white/10">
                 <span>{name}</span><span className="text-[10px] text-[#e3c58f]">Buka</span>
               </Link>
             ) : (
