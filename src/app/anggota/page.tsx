@@ -14,7 +14,7 @@ export default async function MembersPage({ searchParams }: PageProps) {
 
   let query = supabase
     .from("family_members")
-    .select("id, member_code, full_name, nickname, gender, birth_place, birth_date, phone, email, address, notes, generation_id, is_active, created_at")
+    .select("id, member_code, full_name, nickname, gender, birth_place, birth_date, death_date, phone, email, address, notes, generation_id, is_active, created_at")
     .is("deleted_at", null)
     .order("full_name", { ascending: true });
 
@@ -49,6 +49,7 @@ export default async function MembersPage({ searchParams }: PageProps) {
               <select name="gender" defaultValue="unknown" className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"><option value="unknown">Jenis kelamin belum diketahui</option><option value="male">Laki-laki</option><option value="female">Perempuan</option><option value="other">Lainnya</option></select>
               <input name="birth_place" placeholder="Tempat lahir" className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm" />
               <input name="birth_date" type="date" aria-label="Tanggal lahir" className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm" />
+              <input name="death_date" type="date" aria-label="Tanggal wafat (opsional)" className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm" />
               <input name="phone" placeholder="Nomor telepon" className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm" />
               <input name="email" type="email" placeholder="Email (opsional)" className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm" />
               <input name="address" placeholder="Alamat" className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm lg:col-span-2" />
@@ -78,6 +79,7 @@ export default async function MembersPage({ searchParams }: PageProps) {
                   <p className="mt-1 text-xs text-slate-400">{member.generation_id ? generationLabels.get(member.generation_id) ?? "Generasi belum diketahui" : "Generasi belum ditentukan"}</p>
                   <div className="mt-3 grid gap-x-6 gap-y-1 text-sm text-slate-600 sm:grid-cols-2">
                     {member.birth_date ? <p>Tanggal lahir: {member.birth_date}</p> : null}
+                    {member.death_date ? <p>Tanggal wafat: {member.death_date}</p> : null}
                     {member.birth_place ? <p>Tempat lahir: {member.birth_place}</p> : null}
                     {member.phone ? <p>Telepon: {member.phone}</p> : null}
                     {member.email ? <p>Email: {member.email}</p> : null}
@@ -96,6 +98,7 @@ export default async function MembersPage({ searchParams }: PageProps) {
                     <select name="gender" defaultValue={member.gender ?? "unknown"} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="unknown">Belum diketahui</option><option value="male">Laki-laki</option><option value="female">Perempuan</option><option value="other">Lainnya</option></select>
                     <input name="birth_place" defaultValue={member.birth_place ?? ""} placeholder="Tempat lahir" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                     <input name="birth_date" type="date" defaultValue={member.birth_date ?? ""} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                    <input name="death_date" type="date" defaultValue={member.death_date ?? ""} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                     <input name="phone" defaultValue={member.phone ?? ""} placeholder="Telepon" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                     <input name="email" type="email" defaultValue={member.email ?? ""} placeholder="Email" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                     <input name="address" defaultValue={member.address ?? ""} placeholder="Alamat" className="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:col-span-2" />
