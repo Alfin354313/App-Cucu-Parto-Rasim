@@ -39,6 +39,7 @@ export default async function MembersPage({ searchParams }: PageProps) {
         </form>
 
         {isAdmin ? (
+          <>
           <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="mb-4 font-semibold text-[#18345b]">Tambah Anggota</h2>
             <form action={createMember} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -63,7 +64,8 @@ export default async function MembersPage({ searchParams }: PageProps) {
               <button className="rounded-lg border border-[#18345b]/20 px-4 py-2.5 text-sm font-semibold text-[#18345b]">Impor Data</button>
             </form>
           </section>
-        ) : <p className="mb-5 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-800">Mode baca-saja. Perubahan data anggota hanya dapat dilakukan Admin.</p>}
+          </>
+        ) : <p className="mb-5 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-800">Perubahan data anggota hanya dapat dilakukan Admin.</p>}
 
         <section className="space-y-3">
           {(members ?? []).map(member => (
