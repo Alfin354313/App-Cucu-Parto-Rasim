@@ -1,20 +1,20 @@
 # Buku Keluarga Digital Cucu Parto Rasim
 
-Aplikasi administrasi keluarga untuk mengelola anggota, silsilah interaktif, iuran, buku kas, dan dokumentasi keluarga.
+Aplikasi administrasi keluarga untuk mengelola anggota, silsilah interaktif, iuran, buku kas, kegiatan, dan dokumentasi keluarga.
 
 ## Tech stack
-- Next.js App Router + TypeScript
+- Next.js App Router + React + TypeScript
 - Tailwind CSS
-- Supabase PostgreSQL, Auth, Storage, and Row Level Security
-- Vercel deployment
-- Google Drive integration: ditunda untuk tahap lanjutan
+- Supabase PostgreSQL, Auth, Storage, Row Level Security
+- Vercel
+- Google Drive: fase lanjutan, tidak dibutuhkan untuk tahap awal
 
 ## Model akun dan hak akses
-Aplikasi menggunakan dua akun login:
-- **Admin tunggal:** akses penuh untuk mengelola data keluarga, silsilah, iuran, buku kas, laporan, dan dokumentasi.
-- **Anggota Keluarga bersama:** satu akun yang dapat dipakai bersama untuk melihat informasi keluarga, silsilah, iuran, laporan kas, dan dokumentasi.
+Aplikasi hanya menggunakan dua akun login:
+- **Admin tunggal:** akses penuh untuk mengelola data keluarga, silsilah, iuran, kas, laporan, kegiatan, dan dokumentasi.
+- **Anggota Keluarga bersama:** satu akun bersama yang hanya dapat membaca data keluarga dan keuangan.
 
-Akun Anggota Keluarga juga dapat mengunggah atau mengganti foto dirinya melalui menu Silsilah Keluarga. Karena akun tersebut digunakan bersama, fitur foto harus memakai verifikasi identitas khusus per anggota yang dikelola Admin. Akun bersama tidak dianggap sebagai bukti identitas individu.
+Pengecualian: Anggota dapat mengajukan unggah/ganti foto dirinya melalui menu Silsilah. Karena akun login dipakai bersama, pemilihan nama saja tidak cukup. Admin harus menerbitkan kode verifikasi individual sekali pakai. Kode mengikat sesi singkat ke satu anggota; akses upload diperiksa di database dan Storage. Akun bersama tidak dianggap mengidentifikasi orang yang sedang login.
 
 ## Requirements
 - Node.js 20+
@@ -22,27 +22,31 @@ Akun Anggota Keluarga juga dapat mengunggah atau mengganti foto dirinya melalui 
 - Supabase project khusus aplikasi ini
 
 ## Local development
-1. Clone repository:
-   `git clone https://github.com/Alfin354313/App-Cucu-Parto-Rasim.git`
-2. Install dependencies: `npm install`
-3. Copy `.env.example` to `.env.local` dan isi URL serta anon/publishable key Supabase.
-4. Terapkan migrasi database yang sudah ditinjau ke project Supabase khusus aplikasi ini.
-5. Start app: `npm run dev`
+1. Clone repository: `git clone https://github.com/Alfin354313/App-Cucu-Parto-Rasim.git`
+2. Install: `npm install`
+3. Copy `.env.example` menjadi `.env.local` dan isi URL serta anon/publishable key Supabase.
+4. Siapkan database mengikuti `docs/SUPABASE-SETUP.md`.
+5. Jalankan `npm run dev`.
 
 ## Environment variables
-Lihat `.env.example`. Jangan commit `.env.local` atau service-role key. Service-role key hanya boleh digunakan pada kode server tepercaya jika memang diperlukan dan tidak boleh dibagikan melalui chat.
+Lihat `.env.example`. Jangan commit `.env.local` atau service-role key. Jangan pernah mengekspos service-role key dengan prefix `NEXT_PUBLIC_` atau mengirimkannya melalui chat.
 
-## Supabase setup
-Project Supabase khusus aplikasi ini telah dihubungkan ke aplikasi menggunakan URL dan API Key. **Migrasi database belum dijalankan.** Draft migrasi di `database/migrations/` masih perlu ditinjau dan disempurnakan, khususnya bootstrap Admin, hak akses dua akun, RLS, serta verifikasi identitas untuk unggah foto.
+## Database setup
+**Migrasi database belum dijalankan.** Empat file migrasi disiapkan dan harus dijalankan berurutan:
+1. `database/migrations/0001_initial_schema.sql`
+2. `database/migrations/0002_supabase_storage.sql`
+3. `database/migrations/0003_security_hardening.sql`
+4. `database/migrations/0004_integrity_audit_and_balances.sql`
 
-Foto dan dokumentasi tahap awal direncanakan disimpan di Supabase Storage dengan bucket privat `family-documents`. Integrasi Google Drive sengaja ditunda dan bukan prasyarat aplikasi.
+Setelah migrasi, buat dua user melalui Supabase Auth dan bootstrap profil Admin/Anggota sesuai panduan. Jangan menjalankan migrasi pada project yang berisi tabel/data yang perlu dipertahankan tanpa audit dan backup.
+
+Foto dan dokumen awal disimpan di bucket privat `family-documents`. Bucket tidak boleh dibuat public. File privat harus ditampilkan menggunakan signed URL.
 
 ## Vercel deployment
-Repository ini disiapkan untuk project Vercel:
-1. Pastikan Vercel terhubung ke `Alfin354313/App-Cucu-Parto-Rasim`.
-2. Set production branch ke `main`.
-3. Isi environment variables untuk Development, Preview, dan Production.
-4. Pastikan build berhasil sebelum mengaktifkan deployment production.
+1. Hubungkan Vercel ke `Alfin354313/App-Cucu-Parto-Rasim`.
+2. Gunakan `main` sebagai production branch.
+3. Isi environment variables untuk environment yang diperlukan.
+4. Pastikan build berhasil dan verifikasi autentikasi/RLS sebelum menggunakan data keluarga nyata.
 
 ## Project structure
 - `src/app`: pages and layouts
@@ -50,7 +54,12 @@ Repository ini disiapkan untuk project Vercel:
 - `src/lib`: Supabase and shared utilities
 - `src/types`: application types
 - `database/migrations`: SQL schema and policies
-- `docs`: architecture and operational notes
+- `docs`: master specification, setup and implementation status
+
+## Project documents
+- [Master Specification](docs/MASTER-SPECIFICATION.md)
+- [Supabase Setup](docs/SUPABASE-SETUP.md)
+- [Implementation Status](docs/IMPLEMENTATION-STATUS.md)
 
 ## Current status
-Fondasi Next.js dan helper Supabase sudah tersedia. Pengguna telah menghubungkan URL dan API Key Supabase. Migrasi database, autentikasi, modul silsilah, upload foto, pembayaran, buku kas, dan laporan belum selesai. Google Drive ditunda. Lihat `docs/IMPLEMENTATION-STATUS.md` untuk status dan keputusan implementasi terkini.
+Repository dan scaffold dasar sudah tersedia. URL/API key Supabase telah dimasukkan pengguna, tetapi migrasi, bootstrap akun, autentikasi UI, dan seluruh modul bisnis masih dalam pengerjaan. Dashboard saat ini masih placeholder. Jangan menganggap aplikasi siap produksi sampai status implementasi dan tes keamanan dinyatakan lulus.
