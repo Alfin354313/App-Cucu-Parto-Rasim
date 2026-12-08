@@ -48,6 +48,7 @@ export async function uploadFamilyDocument(formData: FormData) {
   }
 
   revalidatePath("/dokumentasi");
+  revalidatePath("/", "layout");
   redirect("/dokumentasi?success=" + encodeURIComponent("Dokumentasi berhasil diunggah."));
 }
 
@@ -61,5 +62,6 @@ export async function archiveFamilyDocument(formData: FormData) {
     .is("deleted_at", null);
   if (error) redirect("/dokumentasi?error=" + encodeURIComponent("Dokumentasi gagal diarsipkan: " + error.message));
   revalidatePath("/dokumentasi");
+  revalidatePath("/", "layout");
   redirect("/dokumentasi?success=" + encodeURIComponent("Dokumentasi berhasil diarsipkan. File tetap tersimpan di Storage."));
 }
