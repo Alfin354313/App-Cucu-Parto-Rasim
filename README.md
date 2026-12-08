@@ -65,6 +65,8 @@ Foto dan dokumen awal disimpan di bucket privat `family-documents`. Bucket tidak
 - [Master Specification](docs/MASTER-SPECIFICATION.md)
 - [Supabase Setup](docs/SUPABASE-SETUP.md)
 - [Implementation Status](docs/IMPLEMENTATION-STATUS.md)
+- [Testing Checklist](docs/TESTING-CHECKLIST.md)
+- [Backup and Restore](docs/BACKUP-RESTORE.md)
 
 ## Current status
 Repository dan scaffold dasar sudah tersedia. URL/API key Supabase telah dimasukkan pengguna, tetapi migrasi, bootstrap akun, autentikasi UI, dan seluruh modul bisnis masih dalam pengerjaan. Dashboard saat ini masih placeholder. Jangan menganggap aplikasi siap produksi sampai status implementasi dan tes keamanan dinyatakan lulus.
