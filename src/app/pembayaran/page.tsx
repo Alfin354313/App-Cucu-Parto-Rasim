@@ -14,10 +14,15 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
     supabase.from("family_members").select("id, full_name").is("deleted_at", null).eq("is_active", true).order("full_name"),
     supabase.from("payment_periods").select("id, period_name, starts_on, ends_on, default_amount, is_active").order("starts_on", { ascending: false }),
     supabase.from("cash_accounts").select("id, account_name").eq("is_active", true).order("account_name"),
-    supabase.from("payments").select("id, member_id, period_id, amount_due, amount_paid, status, paid_at, payment_method").order("updated_at", { ascending: false })
+    supabase.from("payments").select("id, member_id, period_id, amount_due, amount_paid, status, paid_at, payment_method, proof_storage_path").order("updated_at", { ascending: false })
   ]);
   const memberNames = new Map((members ?? []).map(m => [m.id, m.full_name]));
   const periodNames = new Map((periods ?? []).map(p => [p.id, p.period_name]));
+  const paymentsWithProof = await Promise.all((payments ?? []).map(async payment => {
+    if (!payment.proof_storage_path) return { ...payment, proofUrl: null };
+    const { data } = await supabase.storage.from("family-documents").createSignedUrl(payment.proof_storage_path, 300);
+    return { ...payment, proofUrl: data?.signedUrl ?? null };
+  }));
   const loadError = memberError || periodError || accountError || paymentError;
 
   return (
@@ -65,6 +70,9 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
                   <select name="payment_method" className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"><option>Tunai</option><option>Transfer Bank</option><option>E-Wallet</option><option>Lainnya</option></select>
                 </label>
                 <input name="description" placeholder="Keterangan (opsional)" className="self-end rounded-lg border border-slate-300 px-3 py-2.5 text-sm" />
+                <label className="text-xs text-slate-500 sm:col-span-2">Bukti pembayaran (opsional, JPG/PNG/WebP/PDF maks. 10 MB)
+                  <input name="proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="mt-1 block w-full text-sm" />
+                </label>
                 <button disabled={!periods?.length || !accounts?.length || !members?.length} className="rounded-lg bg-[#18345b] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40 sm:col-span-2">Simpan Pembayaran</button>
               </form>
             </section>
@@ -81,8 +89,8 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
           <div className="border-b border-slate-100 p-5"><h2 className="font-semibold text-[#18345b]">Riwayat dan Status Pembayaran</h2></div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Anggota</th><th className="px-4 py-3">Periode</th><th className="px-4 py-3 text-right">Tagihan</th><th className="px-4 py-3 text-right">Dibayar</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Metode</th></tr></thead>
-              <tbody>{(payments ?? []).map(p => <tr key={p.id} className="border-t border-slate-100">
+              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Anggota</th><th className="px-4 py-3">Periode</th><th className="px-4 py-3 text-right">Tagihan</th><th className="px-4 py-3 text-right">Dibayar</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Metode</th><th className="px-4 py-3">Bukti</th></tr></thead>
+              <tbody>{paymentsWithProof.map(p => <tr key={p.id} className="border-t border-slate-100">
                 <td className="px-4 py-3 font-medium text-slate-700">{memberNames.get(p.member_id) ?? "Anggota"}</td>
                 <td className="px-4 py-3 text-slate-600">{periodNames.get(p.period_id) ?? "Periode"}</td>
                 <td className="px-4 py-3 text-right tabular-nums">{money.format(p.amount_due)}</td>
