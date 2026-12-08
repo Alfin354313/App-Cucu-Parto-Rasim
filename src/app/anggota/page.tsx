@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireSignedIn } from "@/lib/auth";
-import { createMember, updateMember, archiveMember } from "./actions";
+import { createMember, updateMember, archiveMember, importMembers } from "./actions";
 
 type PageProps = { searchParams: Promise<{ q?: string; error?: string; success?: string }> };
 
@@ -50,6 +50,14 @@ export default async function MembersPage({ searchParams }: PageProps) {
               <input name="address" placeholder="Alamat" className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm lg:col-span-2" />
               <textarea name="notes" placeholder="Catatan" rows={2} className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm sm:col-span-2 lg:col-span-3" />
               <button className="rounded-lg bg-[#18345b] px-4 py-2.5 text-sm font-semibold text-white sm:col-span-2 lg:col-span-3">Simpan Anggota</button>
+            </form>
+          </section>
+          <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="mb-2 font-semibold text-[#18345b]">Impor Anggota dari Excel / CSV</h2>
+            <p className="mb-3 text-xs leading-5 text-slate-500">Gunakan header kolom: Nama Lengkap (wajib), Nama Panggilan, Jenis Kelamin, Tempat Lahir, Tanggal Lahir, Tanggal Wafat, Alamat, Telepon, Email, Catatan, Kode Anggota. Maksimal 1.000 baris dan 5 MB.</p>
+            <form action={importMembers} className="flex flex-wrap items-center gap-3">
+              <input name="file" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" required className="min-w-0 flex-1 text-sm" />
+              <button className="rounded-lg border border-[#18345b]/20 px-4 py-2.5 text-sm font-semibold text-[#18345b]">Impor Data</button>
             </form>
           </section>
         ) : <p className="mb-5 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-800">Mode baca-saja. Perubahan data anggota hanya dapat dilakukan Admin.</p>}
